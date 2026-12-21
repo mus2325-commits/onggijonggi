@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>옹기종기</title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <header id="header" class="header" hidden>
+
+            <button
+                class="logo-button"
+                onclick="goHome()"
+                aria-label="홈">
+
+                <img
+                    src="./img/typo.png"
+                    class="header-typo"
+                    alt="옹기종기">
+
+            </button>
+
+            <nav id="navigation"></nav>
+
+        </header>
+
+        <main id="app">
+
+            <section class="landing">
+
+                <div class="landing-brand">
+
+                    <img
+                        src="./img/logo.png"
+                        class="symbol-logo"
+                        alt="옹기종기 심볼">
+
+                    <img
+                        src="./img/typo.png"
+                        class="typo-logo"
+                        alt="옹기종기">
+
+                </div>
+
+                <p id="initStatus">
+                    옹기종기를 불러오는 중이에요.
+                </p>
+
+                <noscript>
+                    JavaScript를 활성화해야 이용할 수 있어요.
+                </noscript>
+
+            </section>
+
+        </main>
+
+        <div id="toast"
+             class="toast"
+             role="status">
+        </div>
+
+    </div>
+
+    <script>
+
+        window.addEventListener("error", function (event) {
+
+            const status =
+                document.getElementById("initStatus");
+
+            if (status && event.message) {
+
+                status.textContent =
+                    "앱 실행 오류: " + event.message;
+
+            }
+
+        });
+
+    </script>
+
+    <script
+        src="./app.js"
+        onerror="document.getElementById('initStatus').textContent='app.js 파일을 불러오지 못했어요. 파일명과 위치를 확인해 주세요.'">
+    </script>
+
+</body>
+
+</html>
