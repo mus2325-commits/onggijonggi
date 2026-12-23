@@ -1,922 +1,2221 @@
-/* =========================
-   디자인 시스템
-========================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+/* ========================================
+   01. 공통 설정
+======================================== */
 
 :root {
-    --orange: #FF9642;
-    --yellow: #FFCC59;
-    --light-yellow: #FFF0BC;
-    --cream: #FFF9EA;
-    --text: #211B15;
-    --muted: #817A70;
-    --line: #E9E5DF;
+    --primary: #ffce58;
+    --primary-dark: #efad28;
+    --orange: #ff933e;
+    --cream: #fff8e3;
+    --cream-dark: #ffedac;
+    --green: #eaf5ed;
+    --green-text: #387557;
+    --text: #1b1814;
+    --sub: #746f69;
+    --gray: #a7a4a0;
+    --border: #ecebe9;
+    --background: #f4f3f1;
+    --white: #ffffff;
+    --radius: 14px;
 }
 
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
 }
 
-[hidden] {
-    display: none !important;
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
 }
 
 body {
-    margin: 0;
-    min-height: 100dvh;
-    background: #F3F1ED;
-
-    color: var(--text);
-    font-family: 'Noto Sans KR', sans-serif;
-    font-size: 14px;
-    line-height: 1.6;
-
     display: flex;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    letter-spacing: -0.45px;
+    word-break: keep-all;
 }
 
 button,
 input,
-select {
+select,
+textarea {
     font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
 }
 
 button {
+    border: none;
+    background: none;
     cursor: pointer;
-    color: inherit;
+    touch-action: manipulation;
+}
+
+button:active {
+    opacity: 0.78;
 }
 
 button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+    cursor: default;
+    opacity: 1;
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-    outline: 2px solid var(--orange);
-    outline-offset: 2px;
+input,
+select,
+textarea {
+    outline: none;
+    background: white;
+    min-width: 0;
+}
+
+input::placeholder {
+    color: #99948e;
 }
 
 img {
-    max-width: 100%;
     display: block;
+    max-width: 100%;
 }
 
-h1, h2, h3, p {
-    margin: 0;
+svg {
+    flex-shrink: 0;
+    vertical-align: middle;
 }
 
-h1 {
-    font-size: 28px;
+h1,
+h2,
+h3,
+h4 {
     line-height: 1.4;
-    letter-spacing: -1.2px;
-}
-
-h2 {
-    font-size: 22px;
-    line-height: 1.4;
-    letter-spacing: -0.7px;
-}
-
-h3 {
-    font-size: 16px;
 }
 
 p {
-    color: var(--muted);
+    line-height: 1.6;
 }
 
+::-webkit-scrollbar {
+    display: none;
+}
 
-/* =========================
-   모바일 앱 프레임
-========================= */
+/* ========================================
+   02. 모바일 프레임
+======================================== */
 
-.app-shell {
-    width: 100%;
-    max-width: 393px;
-    min-height: 852px;
-
-    display: flex;
-    flex-direction: column;
-
+.app-frame {
     position: relative;
-
+    width: min(100%, 393px);
+    height: min(100dvh, 852px);
     background: white;
+    overflow: hidden;
+    box-shadow: 0 8px 42px rgba(50, 35, 15, 0.07);
 }
 
 #app {
-    flex: 1;
-    min-width: 0;
-
-    padding: 20px;
-
-    display: flex;
-    flex-direction: column;
+    width: 100%;
+    height: 100%;
 }
 
+.screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background: white;
+    overflow: hidden;
+}
 
-/* =========================
-   헤더
-========================= */
+.content {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 22px 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+}
 
 .header {
-    height: 64px;
-    padding: 0 20px;
-
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-
-    border-bottom: 1px solid var(--line);
-
+    justify-content: center;
+    min-height: 76px;
+    padding: max(12px, env(safe-area-inset-top)) 18px 8px;
     flex-shrink: 0;
 }
 
-.logo-button,
-.back-button,
-.text-button {
-    background: transparent;
-    border: 0;
-    padding: 0;
+.header h1 {
+    font-size: 17px;
+    font-weight: 700;
 }
 
-.header-typo {
-    width: 100px;
-    height: auto;
-    object-fit: contain;
+.back-btn {
+    position: absolute;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
 }
 
-#navigation {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-
-/* =========================
-   공통 페이지
-========================= */
-
-.page,
-.auth-page,
-.landing {
-    flex: 1;
-
-    display: flex;
-    flex-direction: column;
-
-    min-width: 0;
-}
-
-.page-header {
-    margin-bottom: 24px;
-}
-
-.page-header p {
-    margin-top: 7px;
+.header-right {
+    position: absolute;
+    right: 20px;
+    color: var(--sub);
     font-size: 13px;
 }
 
-.top-bar {
-    display: grid;
-    grid-template-columns: 58px 1fr 58px;
-    align-items: center;
-
-    margin-bottom: 30px;
-}
-
-.top-bar strong {
-    text-align: center;
-}
-
-.back-button {
-    text-align: left;
-    color: var(--muted);
-}
-
-.section {
-    margin-top: 24px;
-}
-
-.stack {
+.bottom {
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 7px;
+    padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+    background: white;
 }
 
-.row,
-.between {
+.btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.primary {
+    background: var(--primary);
+    color: #211b11;
+}
+
+.primary:disabled {
+    background: #e7e7e7;
+    color: #85817b;
+}
+
+.secondary {
+    background: white;
+    border: 1px solid var(--border);
+}
+
+.small-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-height: 35px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    color: #795b2e;
+}
+
+.row {
     display: flex;
     align-items: center;
-    gap: 10px;
-}
-
-.between {
     justify-content: space-between;
-}
-
-.row > *,
-.between > * {
-    min-width: 0;
+    gap: 8px;
 }
 
 .center {
     text-align: center;
 }
 
-.muted {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.actions {
-    margin-top: auto;
-    padding-top: 30px;
-
-    display: grid;
-    gap: 10px;
-}
-
-
-/* =========================
-   버튼
-========================= */
-
-.btn {
-    width: 100%;
-    min-height: 50px;
-
-    padding: 12px 15px;
-
-    border: 1px solid transparent;
-    border-radius: 12px;
-
-    font-weight: 700;
-
-    background: var(--yellow);
-}
-
-.btn:hover:not(:disabled) {
-    filter: brightness(0.98);
-}
-
-.btn-outline {
-    background: white;
-    border-color: var(--line);
-}
-
-.text-button {
-    color: #A86B38;
+.sub {
+    color: var(--sub);
     font-size: 13px;
+    font-weight: 400;
+}
+
+.page-title {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.section {
+    margin-top: 27px;
+}
+
+.card {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: white;
+}
+
+.badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 30px;
+    background: var(--cream);
+    color: #72562c;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.badge.green {
+    background: var(--green);
+    color: var(--green-text);
+}
+
+.input {
+    width: 100%;
+    height: 52px;
+    padding: 0 15px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    font-size: 16px;
+}
+
+.input:focus {
+    border-color: var(--primary);
+}
+
+.field-label {
+    display: block;
+    margin: 24px 0 10px;
+    font-size: 15px;
     font-weight: 600;
 }
 
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+}
 
-/* =========================
-   로고
-========================= */
+/* ========================================
+   03. 로고
+======================================== */
 
-.landing-brand,
-.auth-brand {
+.typo-logo {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 155px;
+    height: 52px;
+    background-image: url("./img/typo.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 158% auto;
+}
+
+.typo-logo.large {
+    width: 250px;
+    height: 85px;
+}
+
+.typo-logo.small {
+    width: 105px;
+    height: 36px;
+}
+
+/* ========================================
+   04. 랜딩 페이지
+======================================== */
+
+.landing {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    height: 100%;
+    padding: clamp(28px, 9dvh, 88px) 20px 0;
+    overflow: hidden;
+}
+
+.landing-hero {
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.landing-hero h2 {
+    font-size: 24px;
+    font-weight: 700;
 }
 
 .landing-brand {
-    margin: 12px 0 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    white-space: nowrap;
 }
-
-.auth-brand {
-    margin: 40px auto 28px;
-}
-
-.symbol-logo {
-    object-fit: contain;
-}
-
-/* 랜딩 심볼 로고 */
-
-.landing-brand .symbol-logo {
-    width: 100px;
-    height: 100px;
-}
-
-/* 로그인·회원가입 심볼 로고 */
-
-.auth-brand .symbol-logo {
-    width: 120px;
-    height: 120px;
-}
-
-/* 랜딩 타이포 로고 */
 
 .landing-brand .typo-logo {
-    width: 150px;
-    height: auto;
+    width: min(155px, 40vw);
+    height: min(52px, 14vw);
 }
 
-/* 로그인·회원가입 타이포 로고 */
-
-.auth-brand .typo-logo {
-    width: 160px;
-    height: auto;
-}
-
-
-/* =========================
-   랜딩 페이지
-========================= */
-
-.landing {
-    align-items: center;
-    text-align: center;
-}
-
-.landing-title {
-    font-size: 23px;
-    font-weight: 700;
-    line-height: 1.5;
-}
-
-.landing-title strong {
+.landing-brand strong {
     display: block;
-    font-size: 34px;
-    letter-spacing: -1.8px;
+    font-size: clamp(32px, 10vw, 40px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -2px;
 }
 
-.landing-description {
-    margin-top: 12px;
+.landing-hero p {
+    margin-top: 17px;
+    font-size: 14px;
+    color: var(--sub);
 }
 
-.hero-preview {
-    width: 100%;
-    margin-top: 24px;
-
+.landing-preview {
+    flex: 1;
+    min-height: 0;
+    margin-top: clamp(24px, 5dvh, 48px);
+    padding: 20px 19px 0;
+    border-radius: 17px 17px 0 0;
     background: var(--cream);
-
-    border: 1px solid #F0E5C5;
-    border-radius: 24px;
-
-    padding: 12px;
+    overflow: hidden;
 }
 
-.preview-card {
-    text-align: left;
-
+.preview-paper {
+    min-height: 100%;
+    padding: 10px 15px 25px;
+    border-radius: 10px 10px 0 0;
     background: white;
-
-    border: 1px solid var(--line);
-    border-radius: 16px;
-
-    padding: 14px;
 }
 
-.preview-card h3 {
-    font-size: 18px;
-    margin-top: 16px;
-}
-
-.preview-card p {
-    font-size: 11px;
-    margin-top: 5px;
-}
-
-.landing .actions {
-    width: 100%;
-    padding-top: 24px;
-}
-
-
-/* =========================
-   로그인 및 회원가입
-========================= */
-
-.auth-copy {
+.preview-header {
+    position: relative;
     text-align: center;
-    margin-bottom: 32px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 24px;
 }
 
-.auth-copy p {
-    margin-top: 8px;
+.preview-header span {
+    position: absolute;
+    left: 0;
+}
+
+.preview-paper h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+
+.preview-paper p {
+    font-size: 11px;
+}
+
+.preview-paper h4 {
+    font-size: 14px;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+.preview-paper .calendar {
+    padding: 8px;
+}
+
+.preview-paper .day {
+    height: 30px;
+    font-size: 11px;
+}
+
+.preview-paper .calendar-title {
     font-size: 13px;
 }
 
-.social-button {
+.preview-paper .weekday {
+    font-size: 10px;
+    height: 26px;
+}
+
+.landing .bottom {
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 17px;
+}
+
+/* ========================================
+   05. 로그인
+   소셜 로그인 디자인 수정
+======================================== */
+
+.login-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px 24px 80px;
+}
+
+.login-brand {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.login-brand h2 {
+    margin-top: 18px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -0.7px;
+}
+
+.login-brand p {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--sub);
+    line-height: 1.6;
+}
+
+.social-list {
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    min-height: 52px;
+    gap: 10px;
+}
 
-    border-radius: 12px;
-    border: 0;
-
+.social {
     position: relative;
-
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 42px;
+    gap: 10px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: opacity 0.15s ease;
 }
 
 .social-icon {
-    position: absolute;
-    left: 17px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    width: 22px;
-    height: 22px;
-}
-
-.social-icon svg {
-    width: 100%;
-    height: 100%;
-
-    display: block;
-}
-
-.kakao {
-    background: #FEE500;
-    color: #191919;
-}
-
-.apple {
-    background: #19130D;
-    color: white;
-}
-
-.google {
-    background: white;
-    color: #222;
-    border: 1px solid #BDBDBD;
-}
-
-.auth-footer {
-    text-align: center;
-
-    margin-top: 24px;
-
-    font-size: 12px;
-}
-
-
-/* =========================
-   입력 요소
-========================= */
-
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    margin-bottom: 20px;
-}
-
-.field label {
-    font-weight: 600;
-    font-size: 13px;
-}
-
-input,
-select {
-    width: 100%;
-    min-width: 0;
-    min-height: 46px;
-
-    padding: 11px 12px;
-
-    border: 1px solid var(--line);
-    border-radius: 10px;
-
-    background: white;
-
-    color: var(--text);
-}
-
-input[type="checkbox"],
-input[type="radio"] {
-    width: 16px;
-    min-height: 16px;
-
-    accent-color: var(--orange);
-
-    flex-shrink: 0;
-}
-
-
-/* =========================
-   프로필 캐릭터
-========================= */
-
-.avatar {
-    width: 44px;
-    height: 44px;
-
-    border-radius: 50%;
-
-    overflow: hidden;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
-    flex-shrink: 0;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1;
 }
 
-.avatar img {
+.social-icon svg,
+.social-icon img {
+    display: block;
     width: 100%;
     height: 100%;
-
     object-fit: contain;
 }
 
-.avatar-large {
-    width: 110px;
-    height: 110px;
+.social.kakao {
+    background: #fee500;
+    color: #191919;
+}
+
+.social.naver {
+    background: #03c75a;
+    color: #191919;
+}
+
+.social.naver .social-icon {
+    color: #ffffff;
+}
+
+.social.apple {
+    background: #222222;
+    color: #ffffff;
+}
+
+.social.apple .social-icon {
+    color: #ffffff;
+}
+
+.social.google {
+    background: #ffffff;
+    border: 1px solid #dedede;
+    color: #191919;
+}
+
+.social.google .social-icon {
+    color: #4285f4;
+}
+
+.social:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 3px;
+}
+
+/* ========================================
+   06. 프로필 만들기
+======================================== */
+
+.profile-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 28px;
+    padding: 17px 18px;
+    border-radius: 16px;
+    background: var(--cream);
+}
+
+.profile-preview img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.profile-preview strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 19px;
+    overflow-wrap: anywhere;
 }
 
 .character-list {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-
-    gap: 4px;
+    gap: 8px;
 }
 
-.character-option {
+.character {
+    position: relative;
     display: grid;
     place-items: center;
-
-    border: 2px solid transparent;
-
-    padding: 3px;
-
-    background: transparent;
-
+    width: 58px;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
     border-radius: 50%;
-}
-
-.character-option .avatar {
-    width: 49px;
-    height: 49px;
-}
-
-.character-option.selected {
-    border-color: var(--orange);
-    background: var(--cream);
-}
-
-.profile-preview,
-.card-highlight {
-    background: var(--cream) !important;
-
-    border-color: #F0E5C5 !important;
-}
-
-
-/* =========================
-   카드 및 상태 배지
-========================= */
-
-.card {
-    padding: 16px;
-
-    border: 1px solid var(--line);
-    border-radius: 14px;
-
-    background: white;
-
-    overflow-wrap: anywhere;
-}
-
-.clickable {
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-}
-
-.badge {
-    display: inline-block;
-
-    background: var(--light-yellow);
-
-    border-radius: 20px;
-
-    padding: 4px 9px;
-
-    font-size: 10px;
-    font-weight: 600;
-
-    white-space: nowrap;
-}
-
-.notice {
-    background: #FCE8E8;
-
-    padding: 14px;
-
-    border-radius: 12px;
-
-    font-size: 12px;
-}
-
-.summary-card {
-    background: var(--light-yellow);
-
-    border-radius: 14px;
-
-    padding: 18px;
-
-    overflow-wrap: anywhere;
-}
-
-.amount {
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-
-/* =========================
-   캘린더
-========================= */
-
-.calendar {
-    border: 1px solid var(--line);
-
-    border-radius: 14px;
-
-    padding: 10px;
-
-    margin: 12px 0;
-
-    background: white;
-}
-
-.calendar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    margin-bottom: 12px;
-}
-
-.calendar-header button {
-    border: 0;
-
-    background: transparent;
-
-    color: var(--muted);
-
-    font-size: 12px;
-
     padding: 5px;
 }
 
-.calendar-grid {
-    display: grid;
-
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-
-    gap: 2px;
-
-    text-align: center;
-}
-
-.weekday {
-    color: var(--muted);
-
-    font-size: 11px;
-
-    padding: 5px 0;
-}
-
-.day {
-    aspect-ratio: 1;
-
+.character img {
     width: 100%;
-
-    border-radius: 50%;
-
-    border: 0;
-
-    background: transparent;
-
-    font-size: 12px;
+    height: 100%;
+    object-fit: contain;
 }
 
-.day.selected {
-    background: var(--yellow);
+.character.active {
+    border: 2px solid #e8aa27;
+}
 
+.character.active::after {
+    content: "✓";
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--primary);
+    font-size: 12px;
     font-weight: 700;
 }
 
-.day.candidate {
-    background: var(--light-yellow);
-}
+/* ========================================
+   07. 내 모임
+======================================== */
 
-.date-time-row {
+.home-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-
-    gap: 8px;
-
-    border: 1px solid var(--line);
-
-    padding: 10px;
-
-    border-radius: 10px;
-
-    font-size: 12px;
+    padding: 30px 22px 16px;
 }
 
-.chip-list {
+.home-profile {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.home-profile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.home-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.empty-meeting {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 65px;
+    text-align: center;
+}
+
+.empty-meeting img {
+    width: 215px;
+    height: 145px;
+    object-fit: contain;
+    margin-bottom: 14px;
+}
+
+.empty-meeting h2 {
+    font-size: 21px;
+    margin-bottom: 9px;
+}
+
+.meeting-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-top: 22px;
+}
+
+.meeting-card {
+    padding: 15px 14px 12px;
+}
+
+.meeting-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.meeting-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: #fff0ed;
+}
+
+.meeting-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.meeting-card-info h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.meeting-card-action {
+    width: 100%;
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: #805e30;
+}
+
+/* ========================================
+   08. 모임 만들기
+======================================== */
+
+.meeting-name-box {
+    padding: 14px 0 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+.meeting-name-box label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--sub);
+}
+
+.meeting-name-input {
+    width: 100%;
+    border: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.meeting-name-input::placeholder {
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.create-section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.step-number {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.create-section .sub {
+    margin-top: 13px;
+}
+
+.chips {
     display: flex;
     flex-wrap: wrap;
-
-    gap: 6px;
+    gap: 7px;
+    margin-top: 14px;
 }
 
 .chip {
     display: inline-flex;
+    justify-content: center;
     align-items: center;
-
-    gap: 4px;
-
-    padding: 6px 9px;
-
-    border: 1px solid var(--line);
-
-    border-radius: 8px;
-
-    background: white;
-
-    font-size: 12px;
-
-    flex-shrink: 0;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: var(--cream);
+    font-size: 13px;
+    white-space: nowrap;
 }
 
-.chip.active {
-    background: var(--light-yellow);
-
-    border-color: var(--yellow);
+.chip span {
+    font-size: 17px;
+    line-height: 1;
+    color: #827557;
 }
 
+/* ========================================
+   09. 바텀시트
+======================================== */
 
-/* =========================
-   모임 현황
-========================= */
+#modal-root {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+}
 
-.progress-track {
-    height: 8px;
+#modal-root:not(:empty) {
+    pointer-events: auto;
+}
 
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(31, 25, 20, 0.29);
+}
+
+.sheet {
+    width: 100%;
+    max-height: 95%;
+    padding: 10px 22px 24px;
+    border-radius: 25px 25px 0 0;
     background: white;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 
+.sheet.opening {
+    animation: sheetUp 0.22s ease-out;
+}
+
+@keyframes sheetUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+.sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 12px;
     border-radius: 20px;
+    background: #e7e7e7;
+}
 
+.sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.sheet-header h2 {
+    font-size: 21px;
+}
+
+.close-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f4f4f4;
+    font-size: 24px;
+    font-weight: 300;
+}
+
+.sheet .btn {
+    margin-top: 13px;
+}
+
+.sheet-selection {
+    min-height: 78px;
+    margin-top: 18px;
+}
+
+.sheet-selection h4 {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.sheet-selection .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-top: 10px;
+    min-height: 36px;
+}
+
+.sheet-selection .sub {
+    margin-top: 10px;
+}
+
+/* ========================================
+   10. 캘린더
+======================================== */
+
+.calendar {
+    padding: 14px 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.calendar-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.calendar-arrow {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+    color: #716c65;
+}
+
+.calendar-arrow:disabled {
+    color: #ddd;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    row-gap: 4px;
+}
+
+.weekday {
+    display: grid;
+    place-items: center;
+    height: 34px;
+    color: var(--sub);
+    font-size: 12px;
+}
+
+.day {
+    display: grid;
+    place-items: center;
+    width: min(100%, 38px);
+    height: 38px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.day:disabled {
+    color: #dedede;
+}
+
+.day.candidate {
+    border: 1px solid #e5e2dd;
+}
+
+.day.selected {
+    background: var(--primary);
+    border: 1px solid #e2a82e;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.day.final {
+    background: var(--primary);
+    color: var(--text);
+    font-weight: 700;
+}
+
+/* ========================================
+   11. 시간 선택
+======================================== */
+
+.wheel-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+    height: 180px;
     overflow: hidden;
+}
 
+.wheel {
+    position: relative;
+    height: 180px;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    padding: 72px 0;
+    background: linear-gradient(
+        to bottom,
+        transparent 72px,
+        #fff8e3 72px,
+        #fff8e3 108px,
+        transparent 108px
+    );
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+}
+
+.wheel-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    scroll-snap-align: center;
+    color: var(--sub);
+    font-size: 16px;
+}
+
+.wheel-item.active {
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary-dark);
+}
+
+/* ========================================
+   12. 모임 생성 완료
+======================================== */
+
+.complete-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 65px;
+}
+
+.complete-illustration {
+    width: 190px;
+    height: 165px;
+    margin: 0 auto 15px;
+    object-fit: contain;
+}
+
+.complete-content h2 {
+    margin-bottom: 8px;
+    font-size: 24px;
+    text-align: center;
+}
+
+.complete-content > p {
+    text-align: center;
+}
+
+.link-section {
+    margin-top: 32px;
+}
+
+.link-section h4 {
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+.link-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 7px 9px 7px 14px;
+    background: #f7f7f7;
+    border-radius: 12px;
+}
+
+.link-box span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.copy-btn {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    background: white;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ========================================
+   13. 모임 초대장
+   light.png 반영
+======================================== */
+
+.invite-content {
+    display: grid;
+    place-items: center;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+    padding: 6px 14px 16px;
+    overflow: hidden;
+    container-type: size;
+}
+
+.invite-card {
+    position: relative;
+    width: min(100%, 365px, 69.52cqh);
+    aspect-ratio: 365 / 525;
+    container-type: inline-size;
+    isolation: isolate;
+}
+
+/* 상단 병아리 + 반짝이 */
+
+.invite-chick {
+    position: absolute;
+    top: -2%;
+    left: 50%;
+    width: 96%;
+    height: auto;
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* 봉투 뒷면 */
+
+.envelope-back {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 45%;
+    background: #ffda74;
+    border-radius: 22px;
+    clip-path: polygon(
+        0 12%,
+        50% 0,
+        100% 12%,
+        100% 100%,
+        0 100%
+    );
+    z-index: 0;
+}
+
+/* 흰색 초대장 */
+
+.invite-paper {
+    position: absolute;
+    top: 19.5%;
+    left: 4.2%;
+    width: 91.6%;
+    height: 73%;
+    padding: 10.5cqw 5cqw 0;
+    background: #fff;
+    border: 1.5px solid #eedcba;
+    border-radius: 5cqw;
+    text-align: center;
+    z-index: 1;
+}
+
+.invite-paper h2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 10cqw;
+    font-size: 8cqw;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.45cqw;
+    overflow-wrap: anywhere;
+}
+
+.invite-paper > p {
+    margin-top: 4cqw;
+    font-size: 4.25cqw;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.invite-details {
+    width: 82%;
+    margin: 8cqw auto 0;
+}
+
+.invite-details .row {
+    height: 12cqw;
+    padding: 0 2cqw;
+    border-top: 1px solid #ececec;
+    font-size: 4.15cqw;
+}
+
+.invite-details .row:last-child {
+    border-bottom: 1px solid #ececec;
+}
+
+.invite-details strong {
+    font-weight: 700;
+}
+
+.invite-details span {
+    max-width: 68%;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+/* 봉투 앞면 */
+
+.envelope-front {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 44%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.envelope-front svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 중앙 로고 */
+
+.invite-seal {
+    position: absolute;
+    left: 50%;
+    bottom: 9.2%;
+    transform: translateX(-50%);
+    width: 23%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        white
+        url("./img/logo.fin.png")
+        center / 150% auto
+        no-repeat;
+    border: 5px solid white;
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* ========================================
+   14. 참여자 일정 선택
+======================================== */
+
+.availability-content .section {
+    margin-top: 18px;
+}
+
+.availability-content .calendar {
+    margin-top: 9px;
+}
+
+.time-card {
+    margin-top: 10px;
+    padding: 13px 11px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.time-card strong {
+    font-size: 13px;
+}
+
+.time-card .checkbox-label {
+    margin: 0;
+    color: #795b2e;
+    font-size: 12px;
+}
+
+.time-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
     margin-top: 12px;
 }
 
-.progress-bar {
-    height: 100%;
-
-    background: var(--yellow);
-}
-
-.member-list {
-    display: flex;
-    flex-wrap: wrap;
-
-    gap: 15px;
-}
-
-.member {
-    text-align: center;
-
+.time-option {
+    flex: 1;
+    min-width: 52px;
+    min-height: 31px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
     font-size: 12px;
 }
 
-
-/* =========================
-   정산
-========================= */
-
-.expense-row {
-    padding: 14px 0;
-
-    border-bottom: 1px solid var(--line);
+.time-option.selected {
+    background: var(--cream);
+    border-color: #f7d987;
 }
 
-.expense-row:last-child {
+.selection-count {
+    text-align: center;
+    font-size: 13px;
+    color: var(--sub);
+}
+
+/* ========================================
+   15. 응답 완료
+======================================== */
+
+.response-complete {
+    text-align: center;
+}
+
+.response-complete > img {
+    width: 195px;
+    height: 195px;
+    margin: 20px auto 10px;
+    object-fit: contain;
+}
+
+.response-complete h2 {
+    margin: 14px 0 6px;
+    font-size: 22px;
+}
+
+.response-summary {
+    margin-top: 20px;
+    text-align: left;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+.summary-row:last-child {
     border-bottom: 0;
 }
 
-.complete-character {
-    display: flex;
-    justify-content: center;
-
-    margin: 50px 0 20px;
+.summary-row span {
+    color: var(--sub);
 }
 
+.summary-row strong {
+    text-align: right;
+}
 
-/* =========================
-   토스트 메시지
-========================= */
+/* ========================================
+   16. 응답 현황
+======================================== */
 
-.toast {
-    position: fixed;
+.status-content {
+    padding: 10px 17px 20px;
+}
 
-    bottom: 30px;
-    left: 50%;
+.status-content .page-title {
+    font-size: 21px;
+}
 
-    transform: translate(-50%, 15px);
-
-    background: #28221C;
-    color: white;
-
-    padding: 12px 20px;
-
+.progress-card {
+    position: relative;
+    min-height: 108px;
+    margin-top: 8px;
+    padding: 18px 17px;
     border-radius: 12px;
-
-    max-width: min(340px, 90vw);
-    width: max-content;
-
-    text-align: center;
-
-    opacity: 0;
-
-    pointer-events: none;
-
-    transition: 0.2s;
-
-    z-index: 10;
+    background: var(--cream);
+    overflow: hidden;
 }
 
-.toast.show {
-    opacity: 1;
+.progress-card h3 {
+    position: relative;
+    font-size: 16px;
+    font-weight: 700;
+    z-index: 2;
+}
 
+.progress-card p {
+    position: relative;
+    margin-top: 5px;
+    font-size: 13px;
+    color: var(--sub);
+    z-index: 2;
+}
+
+.progress-chick {
+    position: absolute;
+    right: 34px;
+    bottom: 12px;
+    width: 82px;
+    height: 65px;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.progress-chick.waiting {
+    bottom: -16px;
+}
+
+.progress-bottom {
+    position: absolute;
+    right: 15px;
+    left: 15px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 3;
+}
+
+.progress-track {
+    flex: 1;
+    height: 5px;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #ffc64c;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.progress-bottom strong {
+    font-size: 12px;
+}
+
+.member-section {
+    margin-top: 20px;
+}
+
+.member-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 9px;
+}
+
+.count-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 30px;
+    background: var(--cream);
+    font-size: 12px;
+}
+
+.count-badge.done {
+    background: #cef3d9;
+}
+
+.member-box {
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.member-item {
+    border-bottom: 1px solid #f3f3f3;
+}
+
+.member-item:last-child {
+    border-bottom: none;
+}
+
+.member-line {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    gap: 7px;
+    text-align: left;
+}
+
+.member-line strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.member-line .sub {
+    margin-left: auto;
+    font-size: 12px;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e5e5e5;
+}
+
+.dot.done {
+    background: #79df99;
+}
+
+.host-badge {
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--cream);
+    color: #705427;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.member-detail {
+    padding: 4px 4px 10px 13px;
+}
+
+.member-detail .row {
+    margin: 6px 0;
+    font-size: 12px;
+    color: var(--sub);
+}
+
+/* ========================================
+   17. 일정 확정 후보
+======================================== */
+
+.candidate-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.candidate-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.candidate-card.selected {
+    border-color: #fff1c7;
+    background: var(--cream);
+}
+
+.candidate-main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    min-height: 46px;
+}
+
+.candidate-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    font-size: 14px;
+    text-align: left;
+}
+
+.candidate-select .badge {
+    padding: 4px 7px;
+    font-size: 10px;
+}
+
+.candidate-count {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #6d665c;
+    font-weight: 600;
+}
+
+.sort-select {
+    border: none;
+    color: var(--sub);
+    font-size: 12px;
+    background: transparent;
+}
+
+.attendee-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 0 10px 10px;
+}
+
+.attendee-grid span {
+    display: grid;
+    place-items: center;
+    min-height: 29px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   18. 일정 확정 티켓
+======================================== */
+
+.ticket-content {
+    padding: 15px 18px 20px;
+}
+
+.ticket-chick {
+    width: 125px;
+    height: 92px;
+    margin: 0 auto -12px;
+    object-fit: contain;
+}
+
+.ticket {
+    position: relative;
+    border: 1px solid #f7e5aa;
+    border-radius: 19px;
+    overflow: hidden;
+}
+
+.ticket-top {
+    padding: 25px 16px 31px;
+    text-align: center;
+    background: var(--cream);
+    border-bottom: 2px dashed #dfd8c4;
+}
+
+.ticket-top .badge {
+    background: #ffe9a6;
+}
+
+.ticket-top h2 {
+    margin: 15px 0 10px;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.ticket-top h3 {
+    font-size: 20px;
+}
+
+.ticket-top p {
+    margin-top: 19px;
+    font-size: 14px;
+    color: var(--sub);
+}
+
+.ticket-bottom {
+    padding: 22px 20px 25px;
+}
+
+.ticket-bottom h3 {
+    font-size: 16px;
+}
+
+.ticket-members {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 15px;
+}
+
+.ticket-member {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 47px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.check-circle {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--green-text);
+    font-size: 12px;
+}
+
+.share-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 25px 0 8px;
+}
+
+.share-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+}
+
+.share-option + .share-option {
+    border-left: 1px solid var(--border);
+}
+
+.share-icon {
+    display: grid;
+    place-items: center;
+    width: 53px;
+    height: 53px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: #fff5cc;
+    color: #9a681d;
+}
+
+.share-icon.image {
+    background: #fff0e6;
+    color: #ba6430;
+}
+
+.share-option strong {
+    font-size: 16px;
+}
+
+.share-option p {
+    font-size: 12px;
+    color: var(--sub);
+    text-align: center;
+}
+
+/* ========================================
+   19. 확정 일정 캘린더
+======================================== */
+
+.final-calendar {
+    margin-top: 22px;
+}
+
+.final-calendar .calendar {
+    padding: 18px 12px;
+}
+
+.final-calendar .day {
+    height: 42px;
+}
+
+.final-info {
+    margin-top: 20px;
+    padding: 19px;
+    background: var(--cream);
+    border-radius: 15px;
+}
+
+.final-info h3 {
+    margin: 10px 0 7px;
+    font-size: 20px;
+}
+
+/* ========================================
+   20. 정산 내역
+======================================== */
+
+.expense-total {
+    margin-top: 18px;
+    padding: 22px 19px;
+    border-radius: 16px;
+    background: var(--cream);
+}
+
+.expense-total p {
+    font-size: 13px;
+    color: var(--sub);
+}
+
+.expense-total h2 {
+    margin: 7px 0;
+    font-size: 29px;
+}
+
+.empty-expense {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 270px;
+    text-align: center;
+}
+
+.empty-expense img {
+    width: 125px;
+    height: 125px;
+    margin-bottom: 15px;
+    object-fit: contain;
+}
+
+.empty-expense h3 {
+    margin-bottom: 6px;
+    font-size: 19px;
+}
+
+.expense-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.expense-card {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+}
+
+.expense-card h3 {
+    font-size: 16px;
+}
+
+.expense-price {
+    margin: 12px 0;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.expense-card .row + .row {
+    margin-top: 9px;
+}
+
+.expense-card .sub {
+    font-size: 13px;
+}
+
+.expense-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.expense-actions button {
+    flex: 1;
+    font-size: 13px;
+    color: var(--sub);
+}
+
+.delete-btn {
+    color: #d56454 !important;
+}
+
+.add-expense {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 15px;
+    border: 1px dashed #e8b64c;
+    border-radius: 13px;
+    background: #fffdf6;
+    color: #916c26;
+    font-weight: 600;
+}
+
+.amount-wrap {
+    position: relative;
+}
+
+.amount-wrap input {
+    padding-right: 45px;
+}
+
+.amount-wrap span {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.participant-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.participant {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.participant.selected {
+    background: var(--cream);
+    border-color: #f4da91;
+}
+
+.participant-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.participant-add input {
+    flex: 1;
+    height: 43px;
+}
+
+.split-preview {
+    margin-top: 22px;
+    padding: 18px;
+    background: var(--cream);
+    border-radius: 13px;
+}
+
+/* ========================================
+   21. 정산 결과
+======================================== */
+
+.result-total {
+    margin: 15px 0 20px;
+    padding: 25px 18px;
+    border-radius: 17px;
+    background: var(--cream);
+    text-align: center;
+}
+
+.result-total h2 {
+    margin: 7px 0;
+    font-size: 28px;
+}
+
+.result-person {
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.result-person-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 17px 14px;
+    text-align: left;
+}
+
+.result-person-header strong {
+    font-size: 15px;
+}
+
+.result-detail {
+    padding: 0 14px 15px;
+}
+
+.result-detail .row {
+    padding: 10px 0;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+
+.receive {
+    color: #32805c;
+}
+
+.send {
+    color: #ce6f38;
+}
+
+.transfer-card {
+    margin-top: 11px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: white;
+}
+
+.transfer-card strong {
+    font-size: 16px;
+}
+
+.transfer-card p {
+    margin-top: 6px;
+}
+
+.receipt {
+    margin-top: 16px;
+    padding: 24px 18px;
+    border: 1px solid #f3e4bd;
+    border-radius: 18px;
+    background: #fffdf7;
+}
+
+.receipt h2 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 22px;
+}
+
+.receipt-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 13px;
+    font-size: 14px;
+}
+
+.dashed {
+    margin: 19px 0;
+    border-top: 1px dashed #d9cba9;
+}
+
+.text-link {
+    display: block;
+    width: 100%;
+    padding: 13px 0;
+    text-align: center;
+    text-decoration: underline;
+    color: var(--sub);
+    font-size: 13px;
+}
+
+/* ========================================
+   22. 토스트
+======================================== */
+
+#toast {
+    position: absolute;
+    left: 50%;
+    bottom: 98px;
+    transform: translate(-50%, 10px);
+    z-index: 300;
+    padding: 13px 21px;
+    max-width: 90%;
+    background: rgba(35, 31, 26, 0.91);
+    color: white;
+    border-radius: 12px;
+    font-size: 13px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 0.2s,
+        transform 0.2s;
+}
+
+#toast.show {
+    opacity: 1;
     transform: translate(-50%, 0);
 }
 
+/* ========================================
+   23. 반응형
+======================================== */
 
-/* =========================
-   PC 화면
-========================= */
+@media (max-height: 740px) {
 
-@media (min-width: 600px) {
-
-    body {
-        padding: 24px 0;
+    .header {
+        min-height: 58px;
     }
 
-    .app-shell {
-        width: 393px;
-
-        border: 1px solid var(--line);
-
-        border-radius: 26px;
-
-        overflow: hidden;
-
-        box-shadow: 0 8px 40px #00000012;
+    .bottom {
+        padding-top: 8px;
+        padding-bottom: 15px;
     }
 
+    .btn {
+        min-height: 46px;
+    }
+
+    .landing {
+        padding-top: 38px;
+    }
+
+    .landing-preview {
+        margin-top: 24px;
+    }
+
+    .calendar {
+        padding: 10px;
+    }
+
+    .day {
+        height: 33px;
+        width: 33px;
+    }
+
+    .weekday {
+        height: 28px;
+    }
+
+    .member-line {
+        min-height: 36px;
+    }
+
+    .sheet {
+        padding-bottom: 16px;
+    }
+
+    .complete-content {
+        padding-bottom: 25px;
+    }
+
+    .ticket-chick {
+        height: 70px;
+    }
+
+    .ticket-top {
+        padding: 18px 14px;
+    }
+
+    .ticket-member {
+        min-height: 39px;
+    }
+
+    .login-content {
+        padding-bottom: 35px;
+    }
+
+    .login-brand {
+        margin-bottom: 30px;
+    }
+
+    .social {
+        min-height: 50px;
+    }
 }
 
+@media (max-width: 355px) {
 
-/* =========================
-   모바일 화면
-========================= */
-
-@media (max-width: 599px) {
-
-    body {
-        background: white;
+    .content {
+        padding-left: 16px;
+        padding-right: 16px;
     }
 
-    .app-shell {
-        max-width: 100%;
-        min-height: 100dvh;
+    .invite-content {
+        padding-left: 10px;
+        padding-right: 10px;
     }
 
-}
-
-@media (max-width: 360px) {
-
-    #app {
-        padding: 16px;
+    .step-title {
+        font-size: 15px;
     }
 
-    .character-option .avatar {
-        width: 42px;
-        height: 42px;
+    .small-btn {
+        padding: 6px 9px;
+        font-size: 12px;
     }
 
-    .landing-title strong {
-        font-size: 29px;
+    .landing-brand {
+        gap: 6px;
     }
 
+    .landing-hero h2 {
+        font-size: 21px;
+    }
+
+    .sheet {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .social {
+        font-size: 14px;
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .social-icon {
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px;
+    }
 }
