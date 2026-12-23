@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
 
 /* ========================================
@@ -6,20 +5,20 @@
 ======================================== */
 
 :root {
-    --primary: #ffce58;
-    --primary-dark: #efad28;
-    --orange: #ff933e;
-    --cream: #fff8e3;
-    --cream-dark: #ffedac;
-    --green: #eaf5ed;
+    --primary: #FFCE58;
+    --primary-dark: #E9AA2A;
+    --orange: #FF933E;
+    --cream: #FFF8E3;
+    --cream-dark: #FFEDAC;
+    --green: #EAF5ED;
     --green-text: #387557;
-    --text: #1b1814;
-    --sub: #746f69;
-    --gray: #a7a4a0;
-    --border: #ecebe9;
-    --background: #f4f3f1;
-    --white: #ffffff;
-    --radius: 14px;
+    --response-green: #B9F9C8;
+    --text: #1B1814;
+    --sub: #746F69;
+    --gray: #AAA6A0;
+    --border: #ECEBE9;
+    --background: #F4F3F1;
+    --white: #FFFFFF;
 }
 
 * {
@@ -40,9 +39,15 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+
     background: var(--background);
     color: var(--text);
-    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+    font-family:
+        "Noto Sans KR",
+        "Malgun Gothic",
+        sans-serif;
+
     font-size: 15px;
     letter-spacing: -0.45px;
     word-break: keep-all;
@@ -65,24 +70,25 @@ button {
 }
 
 button:active {
-    opacity: 0.78;
+    opacity: 0.8;
 }
 
 button:disabled {
-    cursor: default;
     opacity: 1;
+    cursor: default;
 }
 
 input,
 select,
 textarea {
+    min-width: 0;
     outline: none;
     background: white;
-    min-width: 0;
 }
 
 input::placeholder {
-    color: #99948e;
+    color: #99948E;
+    font-weight: 400;
 }
 
 img {
@@ -111,15 +117,19 @@ p {
 }
 
 /* ========================================
-   02. 모바일 프레임
+   02. 앱 프레임
 ======================================== */
 
 .app-frame {
     position: relative;
+
     width: min(100%, 393px);
     height: min(100dvh, 852px);
+
     background: white;
+
     overflow: hidden;
+
     box-shadow: 0 8px 42px rgba(50, 35, 15, 0.07);
 }
 
@@ -131,8 +141,10 @@ p {
 .screen {
     display: flex;
     flex-direction: column;
+
     width: 100%;
     height: 100%;
+
     background: white;
     overflow: hidden;
 }
@@ -140,20 +152,30 @@ p {
 .content {
     flex: 1;
     min-height: 0;
+
     padding: 12px 22px 20px;
+
     overflow-x: hidden;
     overflow-y: auto;
+
     scrollbar-width: none;
     overscroll-behavior: contain;
 }
 
 .header {
     position: relative;
+
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+
     min-height: 76px;
-    padding: max(12px, env(safe-area-inset-top)) 18px 8px;
+
+    padding:
+        max(12px, env(safe-area-inset-top))
+        18px
+        8px;
+
     flex-shrink: 0;
 }
 
@@ -165,8 +187,10 @@ p {
 .back-btn {
     position: absolute;
     left: 14px;
+
     display: grid;
     place-items: center;
+
     width: 38px;
     height: 38px;
 }
@@ -174,16 +198,24 @@ p {
 .header-right {
     position: absolute;
     right: 20px;
+
     color: var(--sub);
     font-size: 13px;
 }
 
 .bottom {
-    flex-shrink: 0;
     display: flex;
     flex-direction: column;
+
     gap: 7px;
-    padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+
+    flex-shrink: 0;
+
+    padding:
+        12px
+        20px
+        max(24px, env(safe-area-inset-bottom));
+
     background: white;
 }
 
@@ -191,22 +223,26 @@ p {
     display: flex;
     justify-content: center;
     align-items: center;
+
     width: 100%;
     min-height: 50px;
+
     padding: 10px 14px;
+
     border-radius: 12px;
+
     font-size: 16px;
     font-weight: 600;
 }
 
 .primary {
     background: var(--primary);
-    color: #211b11;
+    color: #211B11;
 }
 
 .primary:disabled {
-    background: #e7e7e7;
-    color: #85817b;
+    background: #E7E7E7;
+    color: #85817B;
 }
 
 .secondary {
@@ -218,21 +254,28 @@ p {
     display: inline-flex;
     justify-content: center;
     align-items: center;
+
     gap: 5px;
+
     min-height: 35px;
+
     padding: 7px 12px;
+
     border: 1px solid var(--border);
     border-radius: 10px;
+
     background: white;
+    color: #795B2E;
+
     font-size: 13px;
     font-weight: 500;
-    color: #795b2e;
 }
 
 .row {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+
     gap: 8px;
 }
 
@@ -242,14 +285,18 @@ p {
 
 .sub {
     color: var(--sub);
+
     font-size: 13px;
     font-weight: 400;
 }
 
 .page-title {
+    margin-bottom: 6px;
+
     font-size: 23px;
     font-weight: 700;
-    margin-bottom: 6px;
+
+    overflow-wrap: anywhere;
 }
 
 .section-title {
@@ -258,26 +305,35 @@ p {
 }
 
 .section {
-    margin-top: 27px;
+    margin-top: 26px;
 }
 
 .card {
     padding: 15px;
+
+    background: white;
+
     border: 1px solid var(--border);
     border-radius: 15px;
-    background: white;
 }
 
 .badge {
     display: inline-flex;
     justify-content: center;
     align-items: center;
+
+    flex-shrink: 0;
+
     padding: 5px 10px;
+
     border-radius: 30px;
+
     background: var(--cream);
-    color: #72562c;
+    color: #72562C;
+
     font-size: 11px;
     font-weight: 500;
+
     white-space: nowrap;
 }
 
@@ -289,9 +345,12 @@ p {
 .input {
     width: 100%;
     height: 52px;
+
     padding: 0 15px;
+
     border: 1px solid var(--border);
     border-radius: 13px;
+
     font-size: 16px;
 }
 
@@ -301,15 +360,11 @@ p {
 
 .field-label {
     display: block;
+
     margin: 24px 0 10px;
+
     font-size: 15px;
     font-weight: 600;
-}
-
-.divider {
-    height: 1px;
-    background: var(--border);
-    margin: 20px 0;
 }
 
 /* ========================================
@@ -319,8 +374,10 @@ p {
 .typo-logo {
     display: inline-block;
     flex-shrink: 0;
+
     width: 155px;
     height: 52px;
+
     background-image: url("./img/typo.png");
     background-repeat: no-repeat;
     background-position: center;
@@ -342,10 +399,13 @@ p {
 ======================================== */
 
 .landing {
-    display: flex;
-    flex-direction: column;
     height: 100%;
-    padding: clamp(28px, 9dvh, 88px) 20px 0;
+
+    padding:
+        clamp(28px, 9dvh, 88px)
+        20px
+        0;
+
     overflow: hidden;
 }
 
@@ -361,10 +421,13 @@ p {
 
 .landing-brand {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+
     gap: 8px;
+
     margin-top: 4px;
+
     white-space: nowrap;
 }
 
@@ -374,42 +437,56 @@ p {
 }
 
 .landing-brand strong {
-    display: block;
     font-size: clamp(32px, 10vw, 40px);
     font-weight: 800;
+
     line-height: 1.2;
     letter-spacing: -2px;
 }
 
 .landing-hero p {
     margin-top: 17px;
-    font-size: 14px;
+
     color: var(--sub);
+    font-size: 14px;
 }
 
 .landing-preview {
     flex: 1;
     min-height: 0;
+
     margin-top: clamp(24px, 5dvh, 48px);
+
     padding: 20px 19px 0;
+
     border-radius: 17px 17px 0 0;
+
     background: var(--cream);
+
     overflow: hidden;
 }
 
 .preview-paper {
     min-height: 100%;
+
     padding: 10px 15px 25px;
+
     border-radius: 10px 10px 0 0;
+
     background: white;
+
+    pointer-events: none;
 }
 
 .preview-header {
     position: relative;
+
+    margin-bottom: 24px;
+
     text-align: center;
+
     font-size: 13px;
     font-weight: 700;
-    margin-bottom: 24px;
 }
 
 .preview-header span {
@@ -418,8 +495,8 @@ p {
 }
 
 .preview-paper h3 {
-    font-size: 17px;
     margin-bottom: 4px;
+    font-size: 17px;
 }
 
 .preview-paper p {
@@ -427,9 +504,8 @@ p {
 }
 
 .preview-paper h4 {
+    margin: 15px 0 8px;
     font-size: 14px;
-    margin-top: 15px;
-    margin-bottom: 8px;
 }
 
 .preview-paper .calendar {
@@ -437,7 +513,8 @@ p {
 }
 
 .preview-paper .day {
-    height: 30px;
+    width: 29px;
+    height: 29px;
     font-size: 11px;
 }
 
@@ -446,8 +523,8 @@ p {
 }
 
 .preview-paper .weekday {
-    font-size: 10px;
     height: 26px;
+    font-size: 10px;
 }
 
 .landing .bottom {
@@ -457,183 +534,226 @@ p {
 }
 
 /* ========================================
-   05. 로그인
-   소셜 로그인 디자인 수정
+   05. 로그인 및 회원가입
 ======================================== */
 
-.login-content {
+.auth-content {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 20px 24px 80px;
+
+    padding: 80px 22px 30px;
 }
 
-.login-brand {
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    margin-bottom: 46px;
+
     text-align: center;
-    margin-bottom: 42px;
 }
 
-.login-brand h2 {
-    margin-top: 18px;
+.auth-brand h2 {
+    margin-top: 20px;
+
     font-size: 22px;
     font-weight: 700;
-    line-height: 1.5;
-    letter-spacing: -0.7px;
+
+    line-height: 1.4;
+    letter-spacing: -0.8px;
 }
 
-.login-brand p {
+.auth-brand p {
     margin-top: 8px;
+
     font-size: 14px;
     color: var(--sub);
-    line-height: 1.6;
 }
 
 .social-list {
     display: flex;
     flex-direction: column;
+
     width: 100%;
     gap: 10px;
+
+    flex-shrink: 0;
 }
 
 .social {
-    position: relative;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+
+    gap: 10px;
+
     width: 100%;
     min-height: 54px;
-    padding: 12px 42px;
-    gap: 10px;
-    border-radius: 12px;
+
+    padding: 12px 20px;
+
+    border-radius: 13px;
+
     font-size: 16px;
     font-weight: 500;
-    line-height: 1.5;
-    transition: opacity 0.15s ease;
 }
 
 .social-icon {
     display: inline-flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+
     flex: 0 0 26px;
+
     width: 26px;
     height: 26px;
-    font-weight: 800;
+
     font-size: 20px;
-    line-height: 1;
+    font-weight: 800;
 }
 
-.social-icon svg,
-.social-icon img {
+.social-icon svg {
     display: block;
+
     width: 100%;
     height: 100%;
-    object-fit: contain;
 }
 
 .social.kakao {
-    background: #fee500;
+    background: #FEE500;
     color: #191919;
 }
 
 .social.naver {
-    background: #03c75a;
+    background: #03C75A;
     color: #191919;
 }
 
 .social.naver .social-icon {
-    color: #ffffff;
+    color: white;
 }
 
 .social.apple {
     background: #222222;
-    color: #ffffff;
-}
-
-.social.apple .social-icon {
-    color: #ffffff;
+    color: white;
 }
 
 .social.google {
-    background: #ffffff;
-    border: 1px solid #dedede;
-    color: #191919;
+    background: white;
+    border: 1px solid #ECECEC;
 }
 
-.social.google .social-icon {
-    color: #4285f4;
+.auth-guide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 7px;
+
+    margin-top: 17px;
+
+    font-size: 13px;
+    color: var(--sub);
 }
 
-.social:focus-visible {
-    outline: 2px solid var(--primary-dark);
-    outline-offset: 3px;
+.auth-link {
+    padding: 4px 0;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #765523;
 }
 
 /* ========================================
-   06. 프로필 만들기
+   06. 프로필 설정
 ======================================== */
 
 .profile-preview {
     display: flex;
     align-items: center;
+
     gap: 14px;
+
     margin-top: 28px;
     padding: 17px 18px;
+
     border-radius: 16px;
+
     background: var(--cream);
 }
 
 .profile-preview img {
     width: 55px;
     height: 55px;
+
     object-fit: contain;
 }
 
 .profile-preview strong {
     display: block;
+
     margin-top: 6px;
+
     font-size: 19px;
+
     overflow-wrap: anywhere;
 }
 
 .character-list {
     display: flex;
     justify-content: space-between;
+
     gap: 8px;
 }
 
 .character {
     position: relative;
+
     display: grid;
     place-items: center;
+
     width: 58px;
     aspect-ratio: 1;
+
+    padding: 5px;
+
     border: 1px solid var(--border);
     border-radius: 50%;
-    padding: 5px;
 }
 
 .character img {
     width: 100%;
     height: 100%;
+
     object-fit: contain;
 }
 
 .character.active {
-    border: 2px solid #e8aa27;
+    border: 2px solid #E8AA27;
 }
 
 .character.active::after {
     content: "✓";
+
     position: absolute;
+
     right: -2px;
     bottom: -2px;
+
     display: grid;
     place-items: center;
+
     width: 19px;
     height: 19px;
+
     border-radius: 50%;
+
     background: var(--primary);
+
     font-size: 12px;
     font-weight: 700;
 }
@@ -644,14 +764,16 @@ p {
 
 .home-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+
     padding: 30px 22px 16px;
 }
 
 .home-profile {
     width: 37px;
     height: 37px;
+
     border-radius: 50%;
     overflow: hidden;
 }
@@ -659,6 +781,7 @@ p {
 .home-profile img {
     width: 100%;
     height: 100%;
+
     object-fit: contain;
 }
 
@@ -669,30 +792,37 @@ p {
 
 .empty-meeting {
     flex: 1;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     padding-bottom: 65px;
+
     text-align: center;
 }
 
 .empty-meeting img {
     width: 215px;
     height: 145px;
-    object-fit: contain;
+
     margin-bottom: 14px;
+
+    object-fit: contain;
 }
 
 .empty-meeting h2 {
-    font-size: 21px;
     margin-bottom: 9px;
+    font-size: 21px;
 }
 
 .meeting-list {
     display: flex;
     flex-direction: column;
+
     gap: 13px;
+
     margin-top: 22px;
 }
 
@@ -703,17 +833,22 @@ p {
 .meeting-card-top {
     display: flex;
     align-items: flex-start;
+
     gap: 10px;
 }
 
 .meeting-icon {
     display: grid;
     place-items: center;
+
     flex-shrink: 0;
+
     width: 36px;
     height: 36px;
+
     border-radius: 12px;
-    background: #fff0ed;
+
+    background: #FFF0ED;
 }
 
 .meeting-card-info {
@@ -722,18 +857,23 @@ p {
 }
 
 .meeting-card-info h3 {
-    font-size: 16px;
     margin-bottom: 5px;
+
+    font-size: 16px;
+
     overflow-wrap: anywhere;
 }
 
 .meeting-card-action {
     width: 100%;
+
     margin-top: 13px;
     padding-top: 11px;
+
     border-top: 1px solid var(--border);
+
     font-size: 14px;
-    color: #805e30;
+    color: #805E30;
 }
 
 /* ========================================
@@ -742,19 +882,24 @@ p {
 
 .meeting-name-box {
     padding: 14px 0 17px;
+
     border-bottom: 1px solid var(--border);
 }
 
 .meeting-name-box label {
     display: block;
+
     margin-bottom: 12px;
+
     font-size: 13px;
     color: var(--sub);
 }
 
 .meeting-name-input {
     width: 100%;
+
     border: 0;
+
     font-size: 18px;
     font-weight: 700;
 }
@@ -766,13 +911,16 @@ p {
 
 .create-section {
     padding: 22px 0;
+
     border-bottom: 1px solid var(--border);
 }
 
 .step-title {
     display: flex;
     align-items: center;
+
     gap: 8px;
+
     font-size: 17px;
     font-weight: 700;
 }
@@ -780,11 +928,15 @@ p {
 .step-number {
     display: grid;
     place-items: center;
+
     width: 24px;
     height: 24px;
+
     border: 1px solid var(--border);
     border-radius: 8px;
+
     color: var(--sub);
+
     font-size: 13px;
     font-weight: 400;
 }
@@ -796,7 +948,9 @@ p {
 .chips {
     display: flex;
     flex-wrap: wrap;
+
     gap: 7px;
+
     margin-top: 14px;
 }
 
@@ -804,11 +958,17 @@ p {
     display: inline-flex;
     justify-content: center;
     align-items: center;
+
     gap: 8px;
+
     min-height: 36px;
+
     padding: 8px 14px;
+
     border-radius: 30px;
+
     background: var(--cream);
+
     font-size: 13px;
     white-space: nowrap;
 }
@@ -819,6 +979,45 @@ p {
     color: #827557;
 }
 
+.applied-dates {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.applied-dates .chip {
+    min-width: 0;
+
+    padding: 7px 4px;
+    gap: 5px;
+}
+
+.applied-times {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.applied-times .chip {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+
+    padding: 6px 4px;
+
+    gap: 6px;
+
+    font-size: 13px;
+}
+
+.applied-times .chip.anytime {
+    grid-column: span 2;
+}
+
 /* ========================================
    09. 바텀시트
 ======================================== */
@@ -826,8 +1025,10 @@ p {
 #modal-root {
     position: absolute;
     inset: 0;
-    pointer-events: none;
+
     z-index: 100;
+
+    pointer-events: none;
 }
 
 #modal-root:not(:empty) {
@@ -837,18 +1038,25 @@ p {
 .overlay {
     position: absolute;
     inset: 0;
+
     display: flex;
     align-items: flex-end;
+
     background: rgba(31, 25, 20, 0.29);
 }
 
 .sheet {
     width: 100%;
     max-height: 95%;
+
     padding: 10px 22px 24px;
+
     border-radius: 25px 25px 0 0;
+
     background: white;
+
     overflow-y: auto;
+
     overscroll-behavior: contain;
 }
 
@@ -869,15 +1077,18 @@ p {
 .sheet-handle {
     width: 36px;
     height: 4px;
+
     margin: 0 auto 12px;
+
     border-radius: 20px;
-    background: #e7e7e7;
+    background: #E7E7E7;
 }
 
 .sheet-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     margin-bottom: 15px;
 }
 
@@ -888,12 +1099,13 @@ p {
 .close-btn {
     display: grid;
     place-items: center;
+
     width: 32px;
     height: 32px;
+
     border-radius: 50%;
-    background: #f4f4f4;
-    font-size: 24px;
-    font-weight: 300;
+
+    background: #F4F4F4;
 }
 
 .sheet .btn {
@@ -910,32 +1122,92 @@ p {
     font-weight: 500;
 }
 
-.sheet-selection .chips {
+/* ========================================
+   10. 날짜 및 시간 가로 슬라이드
+======================================== */
+
+#selectedDateChips,
+#selectedTimeChips {
+    display: flex;
     flex-wrap: nowrap;
-    overflow-x: auto;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    min-height: 40px;
+
+    gap: 8px;
+
     margin-top: 10px;
-    min-height: 36px;
+    padding: 2px 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    cursor: grab;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    -webkit-overflow-scrolling: touch;
+
+    overscroll-behavior-x: contain;
+
+    scrollbar-width: none;
 }
 
-.sheet-selection .sub {
-    margin-top: 10px;
+#selectedDateChips .chip,
+#selectedTimeChips .chip {
+    flex: 0 0 auto;
+
+    height: 36px;
+
+    white-space: nowrap;
+
+    cursor: grab;
+}
+
+#selectedDateChips .chip {
+    min-width: 105px;
+}
+
+#selectedTimeChips .chip {
+    min-width: 84px;
+}
+
+#selectedDateChips .chip span,
+#selectedTimeChips .chip span {
+    cursor: pointer;
+}
+
+#selectedDateChips.dragging,
+#selectedTimeChips.dragging,
+#selectedDateChips.dragging .chip,
+#selectedTimeChips.dragging .chip {
+    cursor: grabbing;
+    opacity: 1;
 }
 
 /* ========================================
-   10. 캘린더
+   11. 캘린더
 ======================================== */
 
 .calendar {
     padding: 14px 12px;
-    background: white;
+
     border: 1px solid var(--border);
     border-radius: 15px;
+
+    background: white;
 }
 
 .calendar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     margin-bottom: 8px;
 }
 
@@ -947,28 +1219,34 @@ p {
 .calendar-arrow {
     display: grid;
     place-items: center;
+
     width: 30px;
     height: 30px;
-    font-size: 22px;
-    color: #716c65;
+
+    color: #716C65;
 }
 
 .calendar-arrow:disabled {
-    color: #ddd;
+    color: #DDD;
 }
 
 .calendar-grid {
     display: grid;
+
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    align-items: center;
+
     justify-items: center;
+    align-items: center;
+
     row-gap: 4px;
 }
 
 .weekday {
     display: grid;
     place-items: center;
+
     height: 34px;
+
     color: var(--sub);
     font-size: 12px;
 }
@@ -976,77 +1254,90 @@ p {
 .day {
     display: grid;
     place-items: center;
+
     width: min(100%, 38px);
     height: 38px;
+
     border-radius: 50%;
+
     font-size: 14px;
-    font-weight: 400;
 }
 
 .day:disabled {
-    color: #dedede;
+    color: #DEDEDE;
 }
 
 .day.candidate {
-    border: 1px solid #e5e2dd;
+    border: 1px solid #E5E2DD;
 }
 
-.day.selected {
-    background: var(--primary);
-    border: 1px solid #e2a82e;
-    color: var(--text);
-    font-weight: 700;
-}
-
+.day.selected,
 .day.final {
     background: var(--primary);
+
+    border: 1px solid #E2A82E;
+
     color: var(--text);
     font-weight: 700;
 }
 
 /* ========================================
-   11. 시간 선택
+   12. 후보 시간 선택
 ======================================== */
 
 .wheel-wrap {
     display: grid;
+
     grid-template-columns: repeat(3, 1fr);
+
     gap: 12px;
-    margin: 16px 0;
+
     height: 180px;
+
+    margin: 16px 0;
+
     overflow: hidden;
 }
 
 .wheel {
-    position: relative;
     height: 180px;
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
+
     padding: 72px 0;
-    background: linear-gradient(
-        to bottom,
-        transparent 72px,
-        #fff8e3 72px,
-        #fff8e3 108px,
-        transparent 108px
-    );
+
+    overflow-y: auto;
+
+    scroll-snap-type: y mandatory;
+
+    background:
+        linear-gradient(
+            to bottom,
+            transparent 72px,
+            #FFF8E3 72px,
+            #FFF8E3 108px,
+            transparent 108px
+        );
+
     scrollbar-width: none;
     overscroll-behavior: contain;
 }
 
 .wheel-item {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+
     width: 100%;
     height: 36px;
+
     scroll-snap-align: center;
+
     color: var(--sub);
     font-size: 16px;
 }
 
 .wheel-item.active {
     color: var(--text);
+
     font-size: 20px;
     font-weight: 700;
 }
@@ -1054,8 +1345,11 @@ p {
 .checkbox-label {
     display: inline-flex;
     align-items: center;
+
     gap: 7px;
+
     margin-top: 12px;
+
     font-size: 13px;
 }
 
@@ -1063,31 +1357,37 @@ input[type="checkbox"],
 input[type="radio"] {
     width: 17px;
     height: 17px;
+
     accent-color: var(--primary-dark);
 }
 
 /* ========================================
-   12. 모임 생성 완료
+   13. 모임 생성 완료
 ======================================== */
 
 .complete-content {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-bottom: 65px;
+
+    padding-bottom: 45px;
 }
 
 .complete-illustration {
-    width: 190px;
-    height: 165px;
-    margin: 0 auto 15px;
+    width: 175px;
+    height: 150px;
+
+    margin: 0 auto 13px;
+
     object-fit: contain;
 }
 
 .complete-content h2 {
     margin-bottom: 8px;
-    font-size: 24px;
+
     text-align: center;
+
+    font-size: 24px;
 }
 
 .complete-content > p {
@@ -1100,83 +1400,107 @@ input[type="radio"] {
 
 .link-section h4 {
     margin-bottom: 10px;
+
     font-weight: 500;
 }
 
 .link-box {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+
     gap: 10px;
+
     min-height: 48px;
+
     padding: 7px 9px 7px 14px;
-    background: #f7f7f7;
+
     border-radius: 12px;
+
+    background: #F7F7F7;
 }
 
 .link-box span {
     overflow: hidden;
+
     text-overflow: ellipsis;
     white-space: nowrap;
+
     font-size: 13px;
 }
 
 .copy-btn {
     flex-shrink: 0;
+
     padding: 7px 12px;
-    background: white;
+
     border-radius: 8px;
+
+    background: white;
+
     font-size: 12px;
     font-weight: 600;
 }
 
 /* ========================================
-   13. 모임 초대장
-   light.png 반영
+   14. 모임 초대장
 ======================================== */
 
 .invite-content {
     display: grid;
     place-items: center;
+
     grid-template-columns: 100%;
     grid-template-rows: 100%;
+
     padding: 6px 14px 16px;
+
     overflow: hidden;
+
     container-type: size;
 }
 
 .invite-card {
     position: relative;
+
     width: min(100%, 365px, 69.52cqh);
+
     aspect-ratio: 365 / 525;
+
     container-type: inline-size;
+
     isolation: isolate;
 }
 
-/* 상단 병아리 + 반짝이 */
-
 .invite-chick {
     position: absolute;
+
     top: -2%;
     left: 50%;
+
     width: 96%;
     height: auto;
-    transform: translateX(-50%);
-    z-index: 4;
-    pointer-events: none;
-    user-select: none;
-}
 
-/* 봉투 뒷면 */
+    transform: translateX(-50%);
+
+    z-index: 4;
+
+    pointer-events: none;
+}
 
 .envelope-back {
     position: absolute;
+
     left: 0;
     right: 0;
     bottom: 0;
+
     height: 45%;
-    background: #ffda74;
+
+    background: #FFDA74;
+
     border-radius: 22px;
+
     clip-path: polygon(
         0 12%,
         50% 0,
@@ -1184,111 +1508,128 @@ input[type="radio"] {
         100% 100%,
         0 100%
     );
+
     z-index: 0;
 }
 
-/* 흰색 초대장 */
-
 .invite-paper {
     position: absolute;
+
     top: 19.5%;
     left: 4.2%;
+
     width: 91.6%;
     height: 73%;
+
     padding: 10.5cqw 5cqw 0;
-    background: #fff;
-    border: 1.5px solid #eedcba;
+
+    background: white;
+
+    border: 1.5px solid #EEDCBA;
     border-radius: 5cqw;
+
     text-align: center;
+
     z-index: 1;
 }
 
 .invite-paper h2 {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+
     min-height: 10cqw;
+
     font-size: 8cqw;
-    line-height: 1.3;
     font-weight: 700;
+
+    line-height: 1.3;
     letter-spacing: -0.45cqw;
+
     overflow-wrap: anywhere;
 }
 
 .invite-paper > p {
     margin-top: 4cqw;
+
     font-size: 4.25cqw;
     font-weight: 600;
+
     line-height: 1.5;
+
     overflow-wrap: anywhere;
 }
 
 .invite-details {
     width: 82%;
+
     margin: 8cqw auto 0;
 }
 
 .invite-details .row {
     height: 12cqw;
+
     padding: 0 2cqw;
-    border-top: 1px solid #ececec;
+
+    border-top: 1px solid #ECECEC;
+
     font-size: 4.15cqw;
 }
 
 .invite-details .row:last-child {
-    border-bottom: 1px solid #ececec;
+    border-bottom: 1px solid #ECECEC;
 }
-
-.invite-details strong {
-    font-weight: 700;
-}
-
-.invite-details span {
-    max-width: 68%;
-    overflow-wrap: anywhere;
-    text-align: right;
-}
-
-/* 봉투 앞면 */
 
 .envelope-front {
     position: absolute;
+
     left: 0;
     bottom: 0;
+
     width: 100%;
     height: 44%;
+
     z-index: 5;
+
     pointer-events: none;
 }
 
 .envelope-front svg {
     display: block;
+
     width: 100%;
     height: 100%;
 }
 
-/* 중앙 로고 */
-
 .invite-seal {
     position: absolute;
+
     left: 50%;
     bottom: 9.2%;
+
     transform: translateX(-50%);
+
     width: 23%;
+
     aspect-ratio: 1;
+
     border-radius: 50%;
+
     background:
         white
         url("./img/logo.fin.png")
-        center / 150% auto
+        center / 175% auto
         no-repeat;
+
     border: 5px solid white;
+
     z-index: 6;
+
     pointer-events: none;
 }
 
 /* ========================================
-   14. 참여자 일정 선택
+   15. 가능한 일정 선택
 ======================================== */
 
 .availability-content .section {
@@ -1301,7 +1642,9 @@ input[type="radio"] {
 
 .time-card {
     margin-top: 10px;
+
     padding: 13px 11px;
+
     border: 1px solid var(--border);
     border-radius: 14px;
 }
@@ -1312,40 +1655,48 @@ input[type="radio"] {
 
 .time-card .checkbox-label {
     margin: 0;
-    color: #795b2e;
+
+    color: #795B2E;
     font-size: 12px;
 }
 
 .time-options {
     display: flex;
     flex-wrap: wrap;
+
     gap: 5px;
+
     margin-top: 12px;
 }
 
 .time-option {
     flex: 1;
+
     min-width: 52px;
     min-height: 31px;
+
     padding: 6px 8px;
+
     border: 1px solid var(--border);
     border-radius: 30px;
+
     font-size: 12px;
 }
 
 .time-option.selected {
     background: var(--cream);
-    border-color: #f7d987;
+    border-color: #F7D987;
 }
 
 .selection-count {
     text-align: center;
-    font-size: 13px;
+
     color: var(--sub);
+    font-size: 13px;
 }
 
 /* ========================================
-   15. 응답 완료
+   16. 응답 완료
 ======================================== */
 
 .response-complete {
@@ -1355,17 +1706,21 @@ input[type="radio"] {
 .response-complete > img {
     width: 195px;
     height: 195px;
+
     margin: 20px auto 10px;
+
     object-fit: contain;
 }
 
 .response-complete h2 {
     margin: 14px 0 6px;
+
     font-size: 22px;
 }
 
 .response-summary {
     margin-top: 20px;
+
     text-align: left;
 }
 
@@ -1373,14 +1728,18 @@ input[type="radio"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     gap: 12px;
+
     padding: 15px 0;
-    font-size: 13px;
+
     border-bottom: 1px solid var(--border);
+
+    font-size: 13px;
 }
 
 .summary-row:last-child {
-    border-bottom: 0;
+    border-bottom: none;
 }
 
 .summary-row span {
@@ -1392,7 +1751,7 @@ input[type="radio"] {
 }
 
 /* ========================================
-   16. 응답 현황
+   17. 응답 현황
 ======================================== */
 
 .status-content {
@@ -1400,115 +1759,268 @@ input[type="radio"] {
 }
 
 .status-content .page-title {
+    margin-bottom: 8px;
+
     font-size: 21px;
+    font-weight: 700;
 }
 
 .progress-card {
     position: relative;
+
+    width: 100%;
     min-height: 108px;
+
     margin-top: 8px;
-    padding: 18px 17px;
+
+    padding: 19px 17px;
+
+    background: #FFF8E3;
+
     border-radius: 12px;
-    background: var(--cream);
+
     overflow: hidden;
 }
 
 .progress-card h3 {
     position: relative;
+
+    z-index: 3;
+
     font-size: 16px;
     font-weight: 700;
-    z-index: 2;
+    line-height: 1.5;
+
+    color: #1B1814;
 }
 
 .progress-card p {
     position: relative;
+
+    z-index: 3;
+
     margin-top: 5px;
+
     font-size: 13px;
-    color: var(--sub);
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #746F69;
+}
+
+/* 응답률별 캐릭터 */
+
+/* ========================================
+   응답률별 병아리 캐릭터
+======================================== */
+
+.status-character {
+    position: absolute;
+
+    display: block;
+
+    height: auto;
+
+    object-fit: contain;
+    object-position: center bottom;
+
+    pointer-events: none;
+    user-select: none;
+
+    z-index: 2;
+}
+
+
+/* 응답률 0% */
+
+.status-character.progress-zero {
+    width: 62px;
+    height: auto;
+
+    right: 58px;
+    bottom: 17px;
+
+    z-index: 2;
+}
+
+
+/* 응답률 1~99% */
+
+.status-character.progress-middle {
+    width: 66px;
+    height: auto;
+
+    right: 56px;
+    bottom: 16px;
+
+    z-index: 2;
+}
+
+
+/* 응답률 100% */
+
+.status-character.progress-complete {
+    width: 75px;
+    height: auto;
+
+    right: 49px;
+    bottom: 16px;
+
     z-index: 2;
 }
 
 .progress-chick {
     position: absolute;
-    right: 34px;
-    bottom: 12px;
-    width: 82px;
-    height: 65px;
+
+    right: 22px;
+    bottom: 13px;
+
+    width: 75px;
+    height: 75px;
+
     object-fit: contain;
+
     z-index: 1;
 }
 
-.progress-chick.waiting {
-    bottom: -16px;
-}
+/* 진행률 바 */
 
 .progress-bottom {
     position: absolute;
+
+    left: 14px;
     right: 15px;
-    left: 15px;
     bottom: 10px;
+
     display: flex;
     align-items: center;
-    gap: 8px;
-    z-index: 3;
+
+    gap: 7px;
+
+    z-index: 4;
 }
 
 .progress-track {
     flex: 1;
+
     height: 5px;
-    background: white;
-    border-radius: 20px;
+
+    background: #FFFFFF;
+
+    border-radius: 30px;
+
     overflow: hidden;
 }
 
 .progress-fill {
     height: 100%;
-    background: #ffc64c;
-    border-radius: 20px;
+
+    background: #FFCA50;
+
+    border-radius: 30px;
+
     transition: width 0.4s ease;
 }
 
 .progress-bottom strong {
+    min-width: 34px;
+
+    text-align: right;
+
     font-size: 12px;
+    font-weight: 700;
+
+    color: #1B1814;
 }
 
+/* 응답자 그룹 */
+
 .member-section {
-    margin-top: 20px;
+    margin-top: 23px;
 }
 
 .member-section h3 {
     display: flex;
     align-items: center;
+
     gap: 7px;
+
+    margin-bottom: 9px;
+
     font-size: 15px;
     font-weight: 500;
-    margin-bottom: 9px;
 }
+
+/* 미응답 수 */
 
 .count-badge {
-    display: inline-grid;
-    place-items: center;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
     min-width: 22px;
     height: 22px;
+
     padding: 0 6px;
+
+    background: #FFF2C7;
+
     border-radius: 30px;
-    background: var(--cream);
+
+    color: #504527;
+
     font-size: 12px;
+    font-weight: 500;
 }
 
+/* 응답 수 녹색 */
+
 .count-badge.done {
-    background: #cef3d9;
+    background: #B9F9C8;
+
+    color: #245B35;
 }
+
+/* 총무 배지 */
+
+/* 총무 배지 */
+.host-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 34px;
+    height: 18px;
+
+    padding: 2px 8px;
+    margin-left: 2px;
+
+    border-radius: 30px;
+
+    background: #FFCE58;
+    color: #674A12;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    line-height: 1;
+}
+
+/* 응답자 목록 */
 
 .member-box {
     padding: 0 12px;
-    border: 1px solid var(--border);
+
+    background: white;
+
+    border: 1px solid #F0F0F0;
     border-radius: 18px;
+
     overflow: hidden;
 }
 
 .member-item {
-    border-bottom: 1px solid #f3f3f3;
+    border-bottom: 1px solid #F3F3F3;
 }
 
 .member-item:last-child {
@@ -1518,9 +2030,12 @@ input[type="radio"] {
 .member-line {
     display: flex;
     align-items: center;
+
+    gap: 7px;
+
     width: 100%;
     min-height: 40px;
-    gap: 7px;
+
     text-align: left;
 }
 
@@ -1531,76 +2046,97 @@ input[type="radio"] {
 
 .member-line .sub {
     margin-left: auto;
+
     font-size: 12px;
+    font-weight: 400;
+
+    color: #746F69;
 }
+
+.member-line svg {
+    color: #D8D8D8;
+    stroke-width: 1.4;
+}
+
+/* 미응답자 회색 점 */
 
 .dot {
     width: 7px;
     height: 7px;
+
+    flex-shrink: 0;
+
     border-radius: 50%;
-    background: #e5e5e5;
+
+    background: #E7E7E7;
 }
+
+/* 응답자 녹색 점 */
 
 .dot.done {
-    background: #79df99;
-}
-
-.host-badge {
-    padding: 3px 8px;
-    border-radius: 20px;
-    background: var(--cream);
-    color: #705427;
-    font-size: 10px;
-    font-weight: 500;
+    background: #B5F8C5;
 }
 
 .member-detail {
-    padding: 4px 4px 10px 13px;
+    padding: 4px 4px 12px 13px;
 }
 
 .member-detail .row {
-    margin: 6px 0;
+    margin: 7px 0;
+
     font-size: 12px;
-    color: var(--sub);
+    font-weight: 400;
+
+    color: #746F69;
 }
 
 /* ========================================
-   17. 일정 확정 후보
+   18. 일정 확정 후보
 ======================================== */
 
 .candidate-list {
     display: flex;
     flex-direction: column;
+
     gap: 8px;
+
     margin-top: 10px;
 }
 
 .candidate-card {
     border: 1px solid var(--border);
     border-radius: 11px;
+
     overflow: hidden;
 }
 
 .candidate-card.selected {
-    border-color: #fff1c7;
+    border-color: #FFF1C7;
     background: var(--cream);
 }
 
 .candidate-main {
     display: flex;
     align-items: center;
+
     gap: 9px;
-    padding: 0 10px;
+
     min-height: 46px;
+
+    padding: 0 10px;
 }
 
 .candidate-select {
     display: flex;
     align-items: center;
+
     gap: 8px;
+
     flex: 1;
+
     font-size: 14px;
-    text-align: left;
+
+    cursor: pointer;
 }
 
 .candidate-select .badge {
@@ -1611,39 +2147,52 @@ input[type="radio"] {
 .candidate-count {
     display: flex;
     align-items: center;
+
     gap: 7px;
+
+    color: #6D665C;
+
     font-size: 13px;
-    color: #6d665c;
     font-weight: 600;
 }
 
 .sort-select {
     border: none;
-    color: var(--sub);
-    font-size: 12px;
+
     background: transparent;
+
+    font-size: 12px;
+    color: var(--sub);
 }
 
 .attendee-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
     gap: 5px;
+
     padding: 0 10px 10px;
 }
 
 .attendee-grid span {
     display: grid;
     place-items: center;
+
     min-height: 29px;
+
     border: 1px solid var(--border);
     border-radius: 6px;
+
     background: white;
+
     font-size: 12px;
+
     overflow-wrap: anywhere;
 }
 
 /* ========================================
-   18. 일정 확정 티켓
+   19. 모임 현황 티켓
 ======================================== */
 
 .ticket-content {
@@ -1653,31 +2202,40 @@ input[type="radio"] {
 .ticket-chick {
     width: 125px;
     height: 92px;
+
     margin: 0 auto -12px;
+
     object-fit: contain;
 }
 
 .ticket {
     position: relative;
-    border: 1px solid #f7e5aa;
+
+    border: 1px solid #F7E5AA;
     border-radius: 19px;
+
     overflow: hidden;
 }
 
 .ticket-top {
     padding: 25px 16px 31px;
+
     text-align: center;
+
     background: var(--cream);
-    border-bottom: 2px dashed #dfd8c4;
+
+    border-bottom: 2px dashed #DFD8C4;
 }
 
 .ticket-top .badge {
-    background: #ffe9a6;
+    background: #FFE9A6;
 }
 
 .ticket-top h2 {
     margin: 15px 0 10px;
+
     font-size: 23px;
+
     overflow-wrap: anywhere;
 }
 
@@ -1687,8 +2245,9 @@ input[type="radio"] {
 
 .ticket-top p {
     margin-top: 19px;
-    font-size: 14px;
+
     color: var(--sub);
+    font-size: 14px;
 }
 
 .ticket-bottom {
@@ -1701,35 +2260,53 @@ input[type="radio"] {
 
 .ticket-members {
     display: grid;
+
     grid-template-columns: 1fr 1fr;
+
     margin-top: 15px;
 }
 
 .ticket-member {
     display: flex;
     align-items: center;
+
     gap: 7px;
+
     min-height: 47px;
+
     border-top: 1px solid var(--border);
+
     font-size: 14px;
+
     overflow-wrap: anywhere;
 }
 
 .check-circle {
     display: inline-grid;
     place-items: center;
+
     width: 18px;
     height: 18px;
+
     flex-shrink: 0;
+
     border-radius: 50%;
+
     background: var(--green);
     color: var(--green-text);
+
     font-size: 12px;
 }
 
+/* ========================================
+   20. 공유 바텀시트
+======================================== */
+
 .share-options {
     display: grid;
+
     grid-template-columns: 1fr 1fr;
+
     margin: 25px 0 8px;
 }
 
@@ -1737,7 +2314,9 @@ input[type="radio"] {
     display: flex;
     flex-direction: column;
     align-items: center;
+
     gap: 8px;
+
     padding: 0 8px;
 }
 
@@ -1748,17 +2327,21 @@ input[type="radio"] {
 .share-icon {
     display: grid;
     place-items: center;
+
     width: 53px;
     height: 53px;
+
     margin-bottom: 4px;
+
     border-radius: 50%;
-    background: #fff5cc;
-    color: #9a681d;
+
+    background: #FFF5CC;
+    color: #9A681D;
 }
 
 .share-icon.image {
-    background: #fff0e6;
-    color: #ba6430;
+    background: #FFF0E6;
+    color: #BA6430;
 }
 
 .share-option strong {
@@ -1766,13 +2349,14 @@ input[type="radio"] {
 }
 
 .share-option p {
-    font-size: 12px;
-    color: var(--sub);
     text-align: center;
+
+    color: var(--sub);
+    font-size: 12px;
 }
 
 /* ========================================
-   19. 확정 일정 캘린더
+   21. 확정된 일정 캘린더
 ======================================== */
 
 .final-calendar {
@@ -1789,9 +2373,12 @@ input[type="radio"] {
 
 .final-info {
     margin-top: 20px;
+
     padding: 19px;
-    background: var(--cream);
+
     border-radius: 15px;
+
+    background: var(--cream);
 }
 
 .final-info h3 {
@@ -1800,19 +2387,22 @@ input[type="radio"] {
 }
 
 /* ========================================
-   20. 정산 내역
+   22. 차수별 정산
 ======================================== */
 
 .expense-total {
     margin-top: 18px;
+
     padding: 22px 19px;
+
     border-radius: 16px;
+
     background: var(--cream);
 }
 
 .expense-total p {
-    font-size: 13px;
     color: var(--sub);
+    font-size: 13px;
 }
 
 .expense-total h2 {
@@ -1823,16 +2413,20 @@ input[type="radio"] {
 .empty-expense {
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+
     min-height: 270px;
+
     text-align: center;
 }
 
 .empty-expense img {
     width: 125px;
     height: 125px;
+
     margin-bottom: 15px;
+
     object-fit: contain;
 }
 
@@ -1844,12 +2438,15 @@ input[type="radio"] {
 .expense-list {
     display: flex;
     flex-direction: column;
+
     gap: 12px;
+
     margin-top: 14px;
 }
 
 .expense-card {
     padding: 17px;
+
     border: 1px solid var(--border);
     border-radius: 15px;
 }
@@ -1860,6 +2457,7 @@ input[type="radio"] {
 
 .expense-price {
     margin: 12px 0;
+
     font-size: 23px;
     font-weight: 700;
 }
@@ -1868,36 +2466,40 @@ input[type="radio"] {
     margin-top: 9px;
 }
 
-.expense-card .sub {
-    font-size: 13px;
-}
-
 .expense-actions {
     display: flex;
+
     gap: 12px;
+
     margin-top: 15px;
     padding-top: 12px;
+
     border-top: 1px solid var(--border);
 }
 
 .expense-actions button {
     flex: 1;
-    font-size: 13px;
+
     color: var(--sub);
+    font-size: 13px;
 }
 
 .delete-btn {
-    color: #d56454 !important;
+    color: #D56454 !important;
 }
 
 .add-expense {
     width: 100%;
     min-height: 50px;
+
     margin-top: 15px;
-    border: 1px dashed #e8b64c;
+
+    border: 1px dashed #E8B64C;
     border-radius: 13px;
-    background: #fffdf6;
-    color: #916c26;
+
+    background: #FFFDF6;
+    color: #916C26;
+
     font-weight: 600;
 }
 
@@ -1911,38 +2513,50 @@ input[type="radio"] {
 
 .amount-wrap span {
     position: absolute;
+
     right: 16px;
     top: 50%;
+
     transform: translateY(-50%);
 }
 
 .participant-list {
     display: grid;
+
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
     gap: 9px;
+
     margin-top: 12px;
 }
 
 .participant {
     display: flex;
     align-items: center;
+
     gap: 9px;
+
     padding: 13px;
+
     border: 1px solid var(--border);
     border-radius: 12px;
+
     font-size: 14px;
+
     overflow-wrap: anywhere;
 }
 
 .participant.selected {
     background: var(--cream);
-    border-color: #f4da91;
+    border-color: #F4DA91;
 }
 
 .participant-add {
     display: flex;
     align-items: center;
+
     gap: 8px;
+
     margin-top: 14px;
 }
 
@@ -1953,21 +2567,28 @@ input[type="radio"] {
 
 .split-preview {
     margin-top: 22px;
+
     padding: 18px;
-    background: var(--cream);
+
     border-radius: 13px;
+
+    background: var(--cream);
 }
 
 /* ========================================
-   21. 정산 결과
+   23. 정산 결과
 ======================================== */
 
 .result-total {
     margin: 15px 0 20px;
+
     padding: 25px 18px;
+
     border-radius: 17px;
-    background: var(--cream);
+
     text-align: center;
+
+    background: var(--cream);
 }
 
 .result-total h2 {
@@ -1977,8 +2598,10 @@ input[type="radio"] {
 
 .result-person {
     margin-bottom: 10px;
+
     border: 1px solid var(--border);
     border-radius: 14px;
+
     overflow: hidden;
 }
 
@@ -1986,8 +2609,11 @@ input[type="radio"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     width: 100%;
+
     padding: 17px 14px;
+
     text-align: left;
 }
 
@@ -2001,23 +2627,28 @@ input[type="radio"] {
 
 .result-detail .row {
     padding: 10px 0;
-    font-size: 13px;
+
     border-top: 1px solid var(--border);
+
+    font-size: 13px;
 }
 
 .receive {
-    color: #32805c;
+    color: #32805C;
 }
 
 .send {
-    color: #ce6f38;
+    color: #CE6F38;
 }
 
 .transfer-card {
     margin-top: 11px;
+
     padding: 16px;
+
     border: 1px solid var(--border);
     border-radius: 13px;
+
     background: white;
 }
 
@@ -2025,21 +2656,22 @@ input[type="radio"] {
     font-size: 16px;
 }
 
-.transfer-card p {
-    margin-top: 6px;
-}
-
 .receipt {
     margin-top: 16px;
+
     padding: 24px 18px;
-    border: 1px solid #f3e4bd;
+
+    border: 1px solid #F3E4BD;
     border-radius: 18px;
-    background: #fffdf7;
+
+    background: #FFFDF7;
 }
 
 .receipt h2 {
-    text-align: center;
     margin-bottom: 8px;
+
+    text-align: center;
+
     font-size: 22px;
 }
 
@@ -2047,45 +2679,64 @@ input[type="radio"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     gap: 10px;
+
     margin-top: 13px;
+
     font-size: 14px;
 }
 
 .dashed {
     margin: 19px 0;
-    border-top: 1px dashed #d9cba9;
+
+    border-top: 1px dashed #D9CBA9;
 }
 
 .text-link {
     display: block;
+
     width: 100%;
+
     padding: 13px 0;
+
     text-align: center;
     text-decoration: underline;
+
     color: var(--sub);
+
     font-size: 13px;
 }
 
 /* ========================================
-   22. 토스트
+   24. 토스트
 ======================================== */
 
 #toast {
     position: absolute;
+
     left: 50%;
     bottom: 98px;
+
     transform: translate(-50%, 10px);
+
     z-index: 300;
-    padding: 13px 21px;
+
     max-width: 90%;
+
+    padding: 13px 21px;
+
     background: rgba(35, 31, 26, 0.91);
     color: white;
+
     border-radius: 12px;
+
     font-size: 13px;
     text-align: center;
+
     opacity: 0;
     pointer-events: none;
+
     transition:
         opacity 0.2s,
         transform 0.2s;
@@ -2097,7 +2748,7 @@ input[type="radio"] {
 }
 
 /* ========================================
-   23. 반응형
+   25. 반응형
 ======================================== */
 
 @media (max-height: 740px) {
@@ -2123,25 +2774,46 @@ input[type="radio"] {
         margin-top: 24px;
     }
 
+    .auth-content {
+        padding-top: 42px;
+    }
+
+    .auth-brand {
+        margin-bottom: 32px;
+    }
+
+    .auth-brand .typo-logo.large {
+        width: 225px;
+        height: 76px;
+    }
+
     .calendar {
         padding: 10px;
     }
 
     .day {
-        height: 33px;
         width: 33px;
+        height: 33px;
     }
 
     .weekday {
         height: 28px;
     }
 
+    .sheet {
+        padding-bottom: 16px;
+    }
+
+    .member-section {
+        margin-top: 17px;
+    }
+
     .member-line {
         min-height: 36px;
     }
 
-    .sheet {
-        padding-bottom: 16px;
+    .progress-card {
+        min-height: 102px;
     }
 
     .complete-content {
@@ -2159,17 +2831,25 @@ input[type="radio"] {
     .ticket-member {
         min-height: 39px;
     }
+}
 
-    .login-content {
-        padding-bottom: 35px;
+@media (max-height: 620px) {
+
+    .auth-content {
+        padding-top: 20px;
     }
 
-    .login-brand {
-        margin-bottom: 30px;
+    .auth-brand {
+        margin-bottom: 24px;
+    }
+
+    .auth-brand h2 {
+        margin-top: 12px;
+        font-size: 20px;
     }
 
     .social {
-        min-height: 50px;
+        min-height: 48px;
     }
 }
 
@@ -2207,15 +2887,2430 @@ input[type="radio"] {
         padding-right: 16px;
     }
 
-    .social {
-        font-size: 14px;
-        padding-left: 30px;
-        padding-right: 30px;
+    .applied-times .chip,
+    .applied-dates .chip {
+        font-size: 12px;
+        gap: 3px;
     }
 
-    .social-icon {
-        width: 24px;
-        height: 24px;
-        flex-basis: 24px;
+    .status-character.progress-complete {
+        width: 64px;
+        right: 43px;
     }
+}
+
+/* 응답 현황 진행률 바 위치 조정 */
+
+.response-status-screen .progress-card {
+    position: relative;
+
+    height: 108px;
+    min-height: 108px;
+
+    overflow: hidden;
+}
+
+.response-status-screen .progress-bottom {
+    position: absolute;
+
+    left: 14px;
+    right: 14px;
+    bottom: 9px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    z-index: 5;
+}
+
+.response-status-screen .progress-track {
+    height: 5px;
+
+    background: #FFFFFF;
+
+    border-radius: 30px;
+}
+
+.response-status-screen .progress-fill {
+    height: 100%;
+
+    background: #FFCA50;
+
+    border-radius: 30px;
+}
+
+.response-status-screen .progress-bottom strong {
+    min-width: 30px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-align: right;
+}
+
+/* ========================================
+   확정 일정 이미지 미리보기
+======================================== */
+
+.schedule-image-screen {
+    background: #FFFFFF;
+}
+
+.schedule-image-content {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    min-height: 0;
+
+    padding: 6px 22px 16px;
+
+    overflow-y: auto;
+
+    background: #FFFFFF;
+}
+
+.schedule-image-preview {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    min-height: 0;
+
+    flex: 1;
+
+    background: #FFFFFF;
+}
+
+.schedule-image-preview canvas {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+
+    background: #FFFFFF;
+}
+
+.schedule-image-loading {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    font-size: 14px;
+
+    color: #746F69;
+
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   이미지 저장 및 공유 버튼
+======================================== */
+
+.schedule-image-bottom {
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding:
+        12px
+        20px
+        max(24px, env(safe-area-inset-bottom));
+
+    flex-shrink: 0;
+
+    background: #FFFFFF;
+}
+
+.schedule-image-bottom .btn {
+    flex: 1;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 7px;
+
+    min-width: 0;
+    min-height: 50px;
+
+    padding: 12px 8px;
+
+    border-radius: 12px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.schedule-save-btn {
+    background: #FFFFFF;
+
+    border: 1px solid #E7E7E7;
+
+    color: #1B1814;
+}
+
+.schedule-share-btn {
+    background: #FFCE58;
+
+    color: #1B1814;
+}
+
+.schedule-image-bottom button:disabled {
+    background: #EEEEEE;
+
+    color: #AAAAAA;
+
+    cursor: default;
+}
+
+
+/* ========================================
+   작은 화면 대응
+======================================== */
+
+@media (max-height: 740px) {
+
+    .schedule-image-content {
+        padding-top: 0;
+        padding-bottom: 8px;
+    }
+
+    .schedule-image-bottom {
+        padding-top: 8px;
+        padding-bottom: 16px;
+    }
+
+    .schedule-image-bottom .btn {
+        min-height: 46px;
+    }
+}
+
+@media (max-width: 355px) {
+
+    .schedule-image-bottom {
+        gap: 7px;
+
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .schedule-image-bottom .btn {
+        font-size: 14px;
+    }
+}
+
+/* ==============================
+   지출 내역 - 등록 전 화면
+============================== */
+
+.expense-empty-screen {
+    background: #FFFFFF;
+}
+
+.expense-empty-content {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    padding: 20px 22px 0;
+}
+
+.expense-empty-content .page-title {
+    margin: 0;
+
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: #211B11;
+}
+
+/* 중앙 안내 문구 */
+
+.expense-empty-message {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    flex: 1;
+
+    padding-bottom: 48px;
+
+    text-align: center;
+}
+
+.expense-empty-message h3 {
+    margin: 0;
+
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #211B11;
+}
+
+.expense-empty-message p {
+    margin: 10px 0 0;
+
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #77736D;
+}
+
+/* 하단 버튼 영역 */
+
+.expense-empty-bottom {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    padding:
+        8px
+        22px
+        max(24px, env(safe-area-inset-bottom));
+
+    background: #FFFFFF;
+
+    border-top: 1px solid #F3F3F3;
+}
+
+/* 차수 추가 버튼 */
+
+.expense-empty-bottom .secondary {
+    width: 100%;
+    height: 50px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E8E8E8;
+    border-radius: 12px;
+
+    font-size: 16px;
+    font-weight: 500;
+
+    color: #211B11;
+}
+
+/* 정산 결과 보기 버튼 */
+
+.expense-empty-bottom .primary {
+    width: 100%;
+    height: 50px;
+
+    border-radius: 12px;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.expense-empty-bottom .primary:disabled {
+    background: #E7E7E7;
+    color: #686560;
+
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   차수별 지출 입력 바텀시트
+======================================== */
+
+.sheet:has(.expense-sheet) {
+    width: 100%;
+
+    max-height: 95%;
+    max-height: 95dvh;
+
+    padding: 10px 22px
+        max(30px, env(safe-area-inset-bottom));
+
+    background: #FFFFFF;
+
+    border-radius: 24px 24px 0 0;
+
+    overflow-y: auto;
+
+    scrollbar-width: none;
+
+    overscroll-behavior: contain;
+}
+
+.sheet:has(.expense-sheet)::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* 아래에서 위로 올라오는 애니메이션 */
+
+.sheet.opening:has(.expense-sheet) {
+    animation: expenseSheetUp 0.3s
+        cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes expenseSheetUp {
+
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+
+}
+
+
+/* 상단 손잡이 */
+
+.sheet:has(.expense-sheet) .sheet-handle {
+    width: 36px;
+    height: 4px;
+
+    margin: 0 auto 10px;
+
+    background: #E7E7E7;
+
+    border-radius: 20px;
+}
+
+
+/* 상단 제목 */
+
+.expense-sheet .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 0;
+}
+
+.expense-sheet .sheet-header h2 {
+    margin: 0;
+
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: #211B11;
+}
+
+
+/* 닫기 버튼 */
+
+.expense-sheet .close-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+
+    background: #F5F5F5;
+
+    border: none;
+    border-radius: 50%;
+}
+
+
+/* 안내 문구 */
+
+.expense-sheet-guide {
+    margin: 8px 0 12px;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #77736D;
+}
+
+
+/* ========================================
+   지출 입력 필드
+======================================== */
+
+.expense-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    margin-bottom: 9px;
+}
+
+.expense-field label {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: #211B11;
+}
+
+.expense-input {
+    display: block;
+
+    width: 100%;
+    height: 50px;
+
+    padding: 0 11px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E7E7E7;
+    border-radius: 9px;
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+
+    color: #211B11;
+
+    box-sizing: border-box;
+
+    transition: border-color 0.15s ease;
+}
+
+.expense-input::placeholder {
+    color: #77736D;
+}
+
+.expense-input:focus {
+    border-color: #FFCE58;
+}
+
+
+/* ========================================
+   결제 금액
+======================================== */
+
+.expense-amount-box {
+    position: relative;
+
+    width: 100%;
+}
+
+.expense-amount-box input {
+    padding-right: 42px;
+
+    font-size: 17px;
+}
+
+.expense-amount-box span {
+    position: absolute;
+
+    top: 50%;
+    right: 12px;
+
+    transform: translateY(-50%);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #211B11;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   결제자 드롭다운
+======================================== */
+
+.expense-select-box {
+    position: relative;
+
+    width: 100%;
+}
+
+.expense-select-box select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    padding-right: 40px;
+
+    cursor: pointer;
+}
+
+.expense-select-arrow {
+    position: absolute;
+
+    top: 50%;
+    right: 12px;
+
+    display: flex;
+    align-items: center;
+
+    transform: translateY(-50%);
+
+    color: #77736D;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   비용을 나눌 사람
+======================================== */
+
+.expense-members {
+    margin-top: 20px;
+}
+
+.expense-members-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.expense-members-title {
+    display: flex;
+    align-items: center;
+
+    gap: 24px;
+}
+
+.expense-members-title strong {
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+#expenseMemberCount {
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #674A12;
+}
+
+#expenseSelectAll {
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+
+    color: #68645D;
+
+    cursor: pointer;
+}
+
+.expense-members-guide {
+    margin: 6px 0 12px;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #77736D;
+}
+
+
+/* ========================================
+   참여 인원 한 줄에 4명
+======================================== */
+
+.expense-member-grid {
+    display: grid;
+
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+
+    gap: 7px 6px;
+}
+
+.expense-person-chip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 39px;
+
+    padding: 7px 4px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #DDDDDD;
+    border-radius: 50px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+
+    color: #68645D;
+
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+
+/* 참여 인원 선택 상태 */
+
+.expense-person-chip.selected {
+    background: #FFF8E3;
+
+    border-color: #FFCE58;
+
+    color: #674A12;
+
+    font-weight: 600;
+}
+
+
+/* ========================================
+   인원 추가
+======================================== */
+
+.expense-add-person {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 4px;
+
+    width: 100%;
+    height: 47px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    color: #674A12;
+
+    cursor: pointer;
+}
+
+.expense-add-person span {
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.expense-extra-person {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 12px;
+}
+
+.expense-extra-person[hidden] {
+    display: none;
+}
+
+.expense-extra-person input {
+    flex: 1;
+    min-width: 0;
+
+    height: 44px;
+}
+
+.expense-extra-person button {
+    min-width: 65px;
+    height: 44px;
+
+    background: #FFCE58;
+
+    border: none;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   1인당 부담액
+======================================== */
+
+.expense-share-preview {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    min-height: 46px;
+
+    border-top: 1px solid #EEEEEE;
+}
+
+.expense-share-preview span {
+    font-size: 13px;
+    font-weight: 400;
+
+    color: #77736D;
+}
+
+.expense-share-preview strong {
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   저장하기
+======================================== */
+
+.expense-sheet #saveExpenseButton {
+    width: 100%;
+    height: 50px;
+
+    margin: 0;
+
+    background: #FFCE58;
+
+    border: none;
+    border-radius: 11px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    color: #211B11;
+}
+
+.expense-sheet #saveExpenseButton:disabled {
+    background: #E7E7E7;
+
+    color: #686560;
+
+    opacity: 1;
+
+    cursor: not-allowed;
+}
+
+
+/* 작은 모바일 화면 */
+
+@media (max-width: 360px) {
+
+    .sheet:has(.expense-sheet) {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .expense-members-title {
+        gap: 12px;
+    }
+
+    .expense-person-chip {
+        font-size: 11px;
+    }
+
+}
+
+/* ========================================
+   결제자 커스텀 드롭다운
+======================================== */
+
+.payer-dropdown {
+    position: relative;
+
+    width: 100%;
+}
+
+
+/* 결제자 선택 영역 */
+
+.payer-trigger {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    height: 50px;
+
+    padding: 0 11px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E7E7E7;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+
+    color: #211B11;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+
+/* 화살표 */
+
+.payer-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #77736D;
+
+    transition: transform 0.2s ease;
+}
+
+.payer-dropdown.open .payer-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* ========================================
+   이름 선택 목록
+======================================== */
+
+.payer-options {
+    position: absolute;
+
+    top: calc(100% + 5px);
+    left: 0;
+
+    z-index: 100;
+
+    width: 100%;
+
+    max-height: 202px;
+
+    padding: 4px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E4E4E4;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    box-sizing: border-box;
+
+    scrollbar-width: thin;
+    scrollbar-color: #B8B8B8 transparent;
+}
+
+.payer-options[hidden] {
+    display: none;
+}
+
+
+/* 이름 한 칸 */
+
+.payer-option {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    height: 48px;
+
+    padding: 0 12px;
+
+    background: #FFFFFF;
+
+    border: none;
+    border-bottom: 1px solid #F3F3F3;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+
+    color: #211B11;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+}
+
+.payer-option:last-child {
+    border-bottom: none;
+}
+
+
+/* 마우스 올렸을 때 */
+
+.payer-option:hover {
+    background: #FFF8E3;
+    border-radius: 6px;
+}
+
+
+/* 선택된 결제자 */
+
+.payer-option.selected {
+    background: #FFF0BC;
+
+    border-radius: 6px;
+
+    font-weight: 600;
+
+    color: #674A12;
+}
+
+
+/* 스크롤바 */
+
+.payer-options::-webkit-scrollbar {
+    width: 4px;
+}
+
+.payer-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.payer-options::-webkit-scrollbar-thumb {
+    background: #B8B8B8;
+    border-radius: 10px;
+}
+
+/* ========================================
+   차수별 지출 상세 정보
+======================================== */
+
+.expense-detail-info {
+    margin-top: 12px;
+}
+
+/* 결제자 및 부담 인원 */
+
+.expense-payment-info {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+
+    color: #68645D;
+}
+
+.expense-payment-info strong {
+    font-weight: 700;
+    color: #504C45;
+}
+
+/* 비용을 나눌 사람 */
+
+.expense-participant-info {
+    margin-top: 6px;
+
+    font-size: 13px;
+    line-height: 1.7;
+
+    color: #77736D;
+
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+.expense-participant-info strong {
+    font-weight: 600;
+    color: #504C45;
+}
+
+/* 1인당 부담액 */
+
+.expense-individual-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 14px;
+    padding-top: 13px;
+
+    border-top: 1px solid #EEEEEE;
+}
+
+.expense-individual-price span {
+    font-size: 14px;
+    font-weight: 400;
+
+    color: #77736D;
+}
+
+.expense-individual-price strong {
+    font-size: 16px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+/* ========================================
+   정산 결과 화면
+======================================== */
+
+.settlement-result-screen {
+    background: #FFFFFF;
+}
+
+.settlement-result-content {
+    padding: 20px 22px 24px;
+
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.settlement-result-content::-webkit-scrollbar {
+    display: none;
+}
+
+.settlement-result-content .page-title {
+    margin: 0;
+
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   정산 결과 / 총무 배지
+======================================== */
+
+.settlement-result-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 7px;
+    margin-bottom: 14px;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    color: #77736D;
+}
+
+.settlement-host-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    min-width: 44px;
+    height: 27px;
+
+    padding: 4px 10px;
+
+    background: #FFF8E3;
+
+    border-radius: 30px;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    color: #674A12;
+}
+
+
+/* ========================================
+   개인별 정산 결과 목록
+======================================== */
+
+.settlement-person-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.settlement-person-card {
+    width: 100%;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E8E8E8;
+    border-radius: 13px;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+}
+
+
+/* 이름 선택 영역 */
+
+.settlement-person-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    min-height: 48px;
+
+    padding: 0 13px;
+
+    background: #FFFFFF;
+
+    border: none;
+
+    font-family: inherit;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.settlement-person-header strong {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #211B11;
+}
+
+.settlement-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 16px;
+    height: 16px;
+
+    color: #68645D;
+}
+
+
+/* ========================================
+   정산 상세 펼치기
+======================================== */
+
+.settlement-detail {
+    animation: settlementDetailOpen 0.2s ease;
+}
+
+@keyframes settlementDetailOpen {
+
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* ========================================
+   상계 전 내역
+======================================== */
+
+.settlement-before {
+    padding: 7px 13px 13px;
+}
+
+.settlement-before-title {
+    margin: 0 0 6px;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #77736D;
+}
+
+.settlement-money-group {
+    margin-bottom: 9px;
+}
+
+.settlement-money-group:last-child {
+    margin-bottom: 0;
+}
+
+.settlement-money-group h4 {
+    margin: 0 0 4px;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #211B11;
+}
+
+
+/* 금액 행 */
+
+.settlement-money-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 23px;
+
+    font-size: 13px;
+    line-height: 1.5;
+
+    color: #211B11;
+}
+
+.settlement-money-row span {
+    font-size: 13px;
+    font-weight: 400;
+
+    word-break: keep-all;
+}
+
+.settlement-money-row strong {
+    flex-shrink: 0;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #211B11;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.settlement-no-money {
+    margin: 3px 0;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    color: #99958D;
+}
+
+
+/* ========================================
+   최종 송금 내역
+======================================== */
+
+.settlement-final {
+    padding: 10px 10px 12px;
+
+    background: #FFF8E3;
+
+    border-radius: 12px;
+}
+
+.settlement-final h4 {
+    margin: 0 0 5px;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #211B11;
+}
+
+.settlement-final .settlement-money-row {
+    min-height: 26px;
+}
+
+.settlement-final .settlement-money-row strong {
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   상계 차액
+======================================== */
+
+.settlement-offset {
+    margin-top: 6px;
+    padding-top: 6px;
+
+    border-top: 1px solid #EFE5C9;
+}
+
+.settlement-offset p {
+    margin: 0;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+
+    color: #77736D;
+}
+
+
+/* ========================================
+   하단 고정 버튼
+======================================== */
+
+.settlement-result-bottom {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 7px;
+
+    padding:
+        8px
+        22px
+        max(30px, env(safe-area-inset-bottom));
+
+    background: #FFFFFF;
+
+    border-top: 1px solid #F3F3F3;
+}
+
+.settlement-result-bottom .secondary {
+    width: 100%;
+    height: 50px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E7E7E7;
+    border-radius: 11px;
+
+    font-size: 16px;
+    font-weight: 500;
+
+    color: #211B11;
+}
+
+.settlement-result-bottom .primary {
+    width: 100%;
+    height: 50px;
+
+    background: #FFCE58;
+
+    border: none;
+    border-radius: 11px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   작은 모바일 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    .settlement-result-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .settlement-result-bottom {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .settlement-money-row span {
+        font-size: 12px;
+    }
+
+    .settlement-money-row strong {
+        font-size: 13px;
+    }
+
+}
+
+/* ========================================
+   전체 정산 내역 바텀시트
+======================================== */
+
+.sheet:has(.all-settlement-sheet) {
+    width: 100%;
+
+    max-height: 94%;
+    max-height: 94dvh;
+
+    padding: 10px 16px 28px;
+
+    background: #FFFFFF;
+
+    border-radius: 26px 26px 0 0;
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: none;
+}
+
+.sheet:has(.all-settlement-sheet)::-webkit-scrollbar {
+    display: none;
+}
+
+.all-settlement-sheet {
+    width: 100%;
+}
+
+.all-settlement-sheet .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 22px;
+}
+
+.all-settlement-sheet .sheet-header h2 {
+    margin: 0;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+.all-settlement-sheet .close-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    background: #F3F3F3;
+
+    border: none;
+    border-radius: 50%;
+}
+
+
+/* ========================================
+   모임 전체 지출
+======================================== */
+
+.all-settlement-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+
+    padding: 12px 11px;
+
+    background: #FFF8E3;
+
+    border-radius: 10px;
+
+    box-sizing: border-box;
+}
+
+.all-settlement-total > div {
+    min-width: 0;
+}
+
+.all-settlement-total strong {
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+.all-settlement-total p {
+    margin: 4px 0 0;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    color: #68645D;
+
+    overflow-wrap: anywhere;
+}
+
+.all-settlement-total h2 {
+    flex-shrink: 0;
+
+    margin: 0;
+
+    font-size: 23px;
+    font-weight: 700;
+
+    color: #211B11;
+
+    letter-spacing: -0.6px;
+}
+
+
+/* ========================================
+   공통 섹션 제목
+======================================== */
+
+.all-settlement-section {
+    margin-top: 19px;
+
+    padding: 0;
+
+    border: none;
+}
+
+.all-settlement-section > h3 {
+    margin: 0 0 4px;
+
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: #211B11;
+}
+
+.all-settlement-guide {
+    margin: 0 0 9px;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #68645D;
+}
+
+
+/* ========================================
+   최종 송금 내역
+======================================== */
+
+.receiver-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+}
+
+.receiver-card {
+    width: 100%;
+
+    padding: 10px 9px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E9E9E9;
+    border-radius: 10px;
+
+    box-sizing: border-box;
+}
+
+.receiver-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 10px;
+
+    font-size: 13px;
+
+    color: #211B11;
+}
+
+.receiver-header strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.receiver-header .receiver-total {
+    flex-shrink: 0;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #674A12;
+}
+
+
+/* 송금자 목록 */
+
+.receiver-transfer-list {
+    display: grid;
+
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+
+    gap: 7px;
+}
+
+.receiver-transfer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 4px;
+
+    min-width: 0;
+
+    padding: 7px 8px;
+
+    background: #FFF9E9;
+
+    border-radius: 7px;
+
+    box-sizing: border-box;
+}
+
+.receiver-transfer span {
+    font-size: 11px;
+    font-weight: 400;
+
+    color: #504C45;
+
+    overflow-wrap: anywhere;
+}
+
+.receiver-transfer strong {
+    font-size: 11px;
+    font-weight: 700;
+
+    color: #211B11;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.receiver-empty {
+    padding: 18px 10px;
+
+    background: #FFF8E3;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+
+    color: #68645D;
+
+    text-align: center;
+}
+
+
+/* ========================================
+   차액 계산 예시
+======================================== */
+
+.settlement-example-box {
+    margin-top: 10px;
+
+    padding: 11px 10px;
+
+    background: #FFF8E3;
+
+    border: none;
+    border-radius: 10px;
+}
+
+.settlement-example-box h4 {
+    margin: 0 0 5px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #674A12;
+}
+
+.settlement-example-box p {
+    margin: 0 0 4px;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #77736D;
+}
+
+.settlement-example-box strong {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   참여자별 금액
+======================================== */
+
+.settlement-member-grid {
+    display: grid;
+
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+
+    gap: 10px;
+
+    width: 100%;
+
+    border: none;
+}
+
+.settlement-member-card {
+    min-width: 0;
+
+    padding: 10px;
+
+    background: #FFFCF2;
+
+    border: none;
+    border-radius: 9px;
+
+    box-shadow: none;
+
+    box-sizing: border-box;
+}
+
+.settlement-member-card h4 {
+    margin: 0 0 7px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #211B11;
+}
+
+.settlement-member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 4px;
+
+    min-height: 21px;
+
+    border: none;
+}
+
+.settlement-member-row span {
+    font-size: 11px;
+    font-weight: 400;
+
+    color: #77736D;
+}
+
+.settlement-member-row strong {
+    font-size: 12px;
+    font-weight: 700;
+
+    color: #211B11;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.settlement-member-row .member-share-amount {
+    color: #674A12;
+}
+
+
+/* ========================================
+   하단 공유하기 버튼
+======================================== */
+
+.all-settlement-bottom {
+    margin-top: 22px;
+
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.all-settlement-bottom .btn {
+    width: 100%;
+    height: 50px;
+
+    background: #FFCE58;
+
+    border: none;
+    border-radius: 11px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   작은 모바일 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    .sheet:has(.all-settlement-sheet) {
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .all-settlement-total h2 {
+        font-size: 20px;
+    }
+
+    .receiver-transfer-list {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .settlement-member-grid {
+        gap: 7px;
+    }
+
+    .settlement-member-card {
+        padding: 8px;
+    }
+
+    .settlement-member-row span {
+        font-size: 10px;
+    }
+
+    .settlement-member-row strong {
+        font-size: 11px;
+    }
+
+}
+
+/* ========================================
+   정산 결과 이미지 공유 화면
+======================================== */
+
+.settlement-image-screen {
+    background: #FFFFFF;
+}
+
+.settlement-image-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex: 1;
+    min-height: 0;
+
+    padding: 28px 14px 20px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: none;
+}
+
+.settlement-image-content::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* ========================================
+   상단 안내 문구
+======================================== */
+
+.settlement-image-heading {
+    width: 100%;
+
+    text-align: center;
+
+    flex-shrink: 0;
+}
+
+.settlement-image-heading h2 {
+    margin: 0;
+
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    letter-spacing: -0.7px;
+
+    color: #211B11;
+}
+
+.settlement-image-heading p {
+    margin: 7px 0 0;
+
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #77736D;
+}
+
+
+/* ========================================
+   영수증 전체 영역
+======================================== */
+
+.settlement-receipt-art {
+    position: relative;
+
+    width: 100%;
+    max-width: 365px;
+
+    margin: 8px auto 16px;
+
+    flex-shrink: 0;
+
+    isolation: isolate;
+}
+
+
+/* ========================================
+   병아리 및 반짝이
+======================================== */
+
+.receipt-chick-wrap {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+
+    width: 100%;
+
+    margin-bottom: -19px;
+
+    z-index: 3;
+
+    pointer-events: none;
+}
+
+.receipt-chick-image {
+    display: block;
+
+    width: 88%;
+    height: auto;
+
+    object-fit: contain;
+}
+
+
+/* ========================================
+   노란색 영수증 출력기
+======================================== */
+
+.receipt-printer {
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 365 / 132;
+
+    background: linear-gradient(
+        180deg,
+        #FFD36B 0%,
+        #FFC746 55%,
+        #FFCA53 100%
+    );
+
+    border-radius: 44px 44px 38px 38px;
+
+    z-index: 1;
+}
+
+
+/* 출력기 오른쪽 작은 불빛 */
+
+.receipt-printer-light {
+    position: absolute;
+
+    top: 14%;
+    right: 10%;
+
+    width: 14px;
+    height: 14px;
+
+    background: #FFF1C5;
+
+    border: 1px solid #F1BB50;
+    border-radius: 50%;
+
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+
+/* 영수증 출력구 */
+
+.receipt-printer-slot {
+    position: absolute;
+
+    top: 47%;
+    left: 7%;
+
+    width: 86%;
+    height: 18px;
+
+    background: #45200A;
+
+    border-radius: 30px;
+
+    box-shadow:
+        inset 0 3px 5px rgba(0, 0, 0, 0.25);
+}
+
+
+/* ========================================
+   영수증 종이
+======================================== */
+
+.receipt-paper {
+    position: relative;
+
+    width: 81%;
+
+    margin: -17% auto 0;
+
+    background: #FFFFFF;
+
+    border: 1.5px solid #B9ACA5;
+    border-bottom: none;
+
+    border-radius: 6px 6px 0 0;
+
+    box-sizing: border-box;
+
+    z-index: 2;
+}
+
+.receipt-paper-inner {
+    padding: 47px 21px 14px;
+
+    background: linear-gradient(
+        180deg,
+        #F9F9F9 0%,
+        #FFFFFF 12%,
+        #FFFFFF 100%
+    );
+
+    border-radius: 5px 5px 0 0;
+}
+
+
+/* 모임 이름 */
+
+.receipt-meeting-name {
+    margin: 0 0 9px;
+
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    letter-spacing: -0.6px;
+
+    color: #211B11;
+
+    text-align: center;
+
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+
+/* 점선 구분선 */
+
+.receipt-dashed-line {
+    width: 100%;
+    height: 1px;
+
+    background-image: repeating-linear-gradient(
+        to right,
+        #B9B2AA 0,
+        #B9B2AA 6px,
+        transparent 6px,
+        transparent 10px
+    );
+}
+
+
+/* ========================================
+   영수증 정산 정보
+======================================== */
+
+.receipt-summary {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 26px 28px 23px;
+}
+
+.receipt-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 8px;
+
+    font-size: 18px;
+    font-weight: 400;
+
+    color: #211B11;
+}
+
+.receipt-summary-row span {
+    white-space: nowrap;
+}
+
+.receipt-summary-row strong {
+    font-size: 21px;
+    font-weight: 700;
+
+    letter-spacing: -0.5px;
+
+    color: #211B11;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   하단 옹기종기 로고
+======================================== */
+
+.receipt-brand {
+    position: relative;
+
+    width: 58px;
+    height: 58px;
+
+    margin: 14px auto 0;
+
+    overflow: hidden;
+}
+
+.receipt-brand img {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 220%;
+
+    max-width: none;
+
+    height: auto;
+
+    transform: translate(-50%, -50%);
+
+    object-fit: contain;
+}
+
+
+/* ========================================
+   영수증 하단 톱니
+======================================== */
+
+.receipt-zigzag {
+    position: absolute;
+
+    top: calc(100% - 1px);
+    left: -1.5px;
+
+    display: block;
+
+    width: calc(100% + 3px);
+    height: 12px;
+
+    overflow: visible;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   하단 고정 버튼
+======================================== */
+
+.settlement-image-bottom {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 6px;
+
+    padding:
+        10px
+        22px
+        max(30px, env(safe-area-inset-bottom));
+
+    background: #FFFFFF;
+
+    border: none;
+}
+
+.settlement-image-bottom .btn {
+    width: 100%;
+    height: 50px;
+
+    border-radius: 11px;
+
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.settlement-image-bottom .primary {
+    background: #FFCE58;
+
+    color: #211B11;
+}
+
+.settlement-image-bottom .primary:disabled {
+    background: #FFE39A;
+
+    color: #674A12;
+}
+
+.settlement-image-bottom .secondary {
+    background: #FFFFFF;
+
+    border: 1px solid #E7E7E7;
+
+    color: #211B11;
+}
+
+
+/* ========================================
+   영수증 출력 애니메이션
+======================================== */
+
+.receipt-paper {
+    animation: receiptPaperDown 0.45s ease-out;
+
+    transform-origin: top center;
+}
+
+@keyframes receiptPaperDown {
+
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* ========================================
+   작은 모바일 화면 대응
+======================================== */
+
+@media (max-width: 360px) {
+
+    .settlement-image-heading h2 {
+        font-size: 22px;
+    }
+
+    .settlement-image-heading p {
+        font-size: 13px;
+    }
+
+    .receipt-meeting-name {
+        font-size: 20px;
+    }
+
+    .receipt-paper-inner {
+        padding: 40px 16px 12px;
+    }
+
+    .receipt-summary {
+        padding: 22px 14px;
+    }
+
+    .receipt-summary-row {
+        font-size: 16px;
+    }
+
+    .receipt-summary-row strong {
+        font-size: 18px;
+    }
+
+    .receipt-printer {
+        border-radius: 36px;
+    }
+
+}
+
+
+/* 높이가 작은 화면 */
+
+@media (max-height: 760px) {
+
+    .settlement-image-content {
+        padding-top: 18px;
+    }
+
+    .settlement-receipt-art {
+        max-width: 320px;
+    }
+
+    .receipt-paper-inner {
+        padding-top: 35px;
+    }
+
 }

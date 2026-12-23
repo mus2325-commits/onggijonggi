@@ -28,16 +28,11 @@ const demoMembers = [
 ];
 
 const weekdays = [
-    "일",
-    "월",
-    "화",
-    "수",
-    "목",
-    "금",
-    "토"
+    "일", "월", "화", "수", "목", "금", "토"
 ];
 
 const state = {
+
     screen: "landing",
 
     profile: {
@@ -67,8 +62,8 @@ const state = {
 
     expandedMember: null,
     expandedCandidate: null,
-
     selectedCandidate: null,
+
     sort: "date",
 
     expenseDraft: null,
@@ -84,7 +79,13 @@ const state = {
     }
 };
 
+let isInviteLogin = false;
+let authMode = "login";
+let lockedSheet = false;
 let toastTimer;
+let resettingPrototype = false;
+
+const STORAGE_KEY = "ongijongi_prototype_v1";
 
 
 /* ========================================
@@ -92,6 +93,7 @@ let toastTimer;
 ======================================== */
 
 function esc(value) {
+
     return String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
@@ -101,34 +103,42 @@ function esc(value) {
 }
 
 function pad(value) {
+
     return String(value).padStart(2, "0");
 }
 
 function money(value) {
+
     return Number(value || 0)
         .toLocaleString("ko-KR") + "원";
 }
 
 function meeting() {
+
     return state.meetings.find(
         item => item.id === state.currentId
     );
 }
 
 function toast(message) {
+
     clearTimeout(toastTimer);
 
     toastElement.textContent = message;
+
     toastElement.classList.add("show");
 
     toastTimer = setTimeout(() => {
+
         toastElement.classList.remove("show");
+
     }, 2200);
 }
 
 function icon(name, size = 20) {
 
     const paths = {
+
         back: `
             <path d="M15 4L7 12L15 20"/>
         `,
@@ -178,6 +188,20 @@ function icon(name, size = 20) {
         receipt: `
             <path d="M5 3L8 5L12 3L16 5L19 3V21L16 19L12 21L8 19L5 21Z"/>
             <path d="M8 9H16M8 13H16M8 17H13"/>
+        `,
+
+        download: `
+            <path d="M12 3V15"/>
+            <path d="M7 10L12 15L17 10"/>
+            <path d="M4 16V20H20V16"/>
+        `,
+
+        share: `
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <path d="M8.6 10.5L15.4 6.5"/>
+            <path d="M8.6 13.5L15.4 17.5"/>
         `
     };
 
@@ -199,22 +223,19 @@ function icon(name, size = 20) {
 }
 
 function header(title, backAction, right = "") {
+
     return `
         <header class="header">
 
-            ${
-                backAction
-                    ? `
-                        <button
-                            class="back-btn"
-                            onclick="${backAction}"
-                            aria-label="뒤로가기"
-                        >
-                            ${icon("back", 24)}
-                        </button>
-                    `
-                    : ""
-            }
+            ${backAction ? `
+                <button
+                    class="back-btn"
+                    onclick="${backAction}"
+                    aria-label="뒤로가기"
+                >
+                    ${icon("back", 24)}
+                </button>
+            ` : ""}
 
             <h1>${esc(title)}</h1>
 
@@ -231,8 +252,10 @@ function button(
     disabled = false,
     id = ""
 ) {
+
     return `
         <button
+            type="button"
             class="btn ${type}"
             ${id ? `id="${id}"` : ""}
             onclick="${action}"
@@ -250,6 +273,7 @@ function bottom(
     extra = "",
     id = ""
 ) {
+
     return `
         <footer class="bottom">
 
@@ -267,27 +291,41 @@ function bottom(
     `;
 }
 
-function openSheet(content) {
+
+/* ========================================
+   03. 바텀시트 관리
+======================================== */
+
+function openSheet(content, locked = false) {
+
+    lockedSheet = locked;
+
     modalRoot.innerHTML = `
         <div
             class="overlay"
-            onclick="if(event.target === this) closeModal()"
+            onclick="if(event.target === this) dismissSheet()"
         >
+
             <section
                 class="sheet opening"
                 role="dialog"
                 aria-modal="true"
             >
+
                 <div class="sheet-handle"></div>
 
                 ${content}
 
             </section>
+
         </div>
     `;
+
+    app.inert = true;
 }
 
 function sheetHeader(title) {
+
     return `
         <div class="sheet-header">
 
@@ -306,78 +344,132 @@ function sheetHeader(title) {
 }
 
 function closeModal() {
+
     modalRoot.innerHTML = "";
+
+    lockedSheet = false;
+
+    app.inert = false;
+}
+
+function dismissSheet() {
+
+    if (lockedSheet) return;
+
+    closeModal();
 }
 
 document.addEventListener("keydown", event => {
+
     if (event.key === "Escape") {
-        closeModal();
+
+        dismissSheet();
     }
 });
 
+
+/* ========================================
+   04. 화면 이동
+   확정 일정 이미지 미리보기 추가
+======================================== */
+
 function go(screen) {
+
     closeModal();
 
     state.screen = screen;
 
     render();
+
+    saveCurrentState();
 }
 
 function render() {
 
     const pages = {
+
         landing: renderLanding,
+
         login: renderLogin,
+        signup: renderSignup,
+
         profile: renderProfile,
         home: renderHome,
+
         create: renderCreate,
         created: renderCreated,
 
         invite: renderInvite,
-        guestLogin: renderGuestLogin,
+
         availability: renderAvailability,
         submitted: renderSubmitted,
 
         status: renderStatus,
         candidates: renderCandidates,
+
         confirmed: renderConfirmed,
+
+        scheduleImage: renderScheduleImage,
+
         finalCalendar: renderFinalCalendar,
 
         expenses: renderExpenses,
         expenseForm: renderExpenseForm,
+
         results: renderResults,
         personal: renderPersonal,
-        receipt: renderReceipt
+        receipt: renderReceipt,
+        settlementImage: renderSettlementImage,
+        receiptImage: renderReceiptImage
     };
 
-    if (pages[state.screen]) {
+    if (Object.hasOwn(pages, state.screen)) {
+
         pages[state.screen]();
+
+    } else {
+
+        state.screen = "landing";
+
+        renderLanding();
     }
 }
 
 function renderKeepScroll() {
-    const oldContent = $(".content");
-    const scrollTop = oldContent?.scrollTop || 0;
+
+    const scrollTop = $(".content")?.scrollTop || 0;
 
     render();
 
-    const newContent = $(".content");
+    const content = $(".content");
 
-    if (newContent) {
-        newContent.scrollTop = scrollTop;
+    if (content) {
+
+        content.scrollTop = scrollTop;
     }
+
+    saveCurrentState();
 }
 
 
 /* ========================================
-   03. 날짜 및 시간 공통 처리
+   05. 날짜 및 시간 공통 함수
 ======================================== */
 
+function koreaToday() {
+
+    return new Date(
+        Date.now() + 9 * 3600000
+    ).toISOString().slice(0, 10);
+}
+
 function dateKey(year, month, day) {
+
     return `${year}-${pad(month + 1)}-${pad(day)}`;
 }
 
 function parseDate(key) {
+
     const [year, month, day] = key
         .split("-")
         .map(Number);
@@ -386,6 +478,7 @@ function parseDate(key) {
 }
 
 function shortDate(key) {
+
     const date = parseDate(key);
 
     return (
@@ -396,6 +489,7 @@ function shortDate(key) {
 }
 
 function longDate(key) {
+
     const date = parseDate(key);
 
     return (
@@ -406,9 +500,8 @@ function longDate(key) {
 }
 
 function koreanTime(value) {
-    if (value === "아무 때나") {
-        return value;
-    }
+
+    if (value === "아무 때나") return value;
 
     const [hour, minute] = value
         .split(":")
@@ -423,6 +516,7 @@ function koreanTime(value) {
 }
 
 function moveMonth(direction, mode) {
+
     const date = new Date(
         state.calendarYear,
         state.calendarMonth + direction,
@@ -430,29 +524,30 @@ function moveMonth(direction, mode) {
     );
 
     state.calendarYear = date.getFullYear();
+
     state.calendarMonth = date.getMonth();
 
     if (mode === "create") {
-        $("#dateCalendar").innerHTML = calendar("create");
-    }
 
-    if (mode === "guest") {
-        $("#guestCalendar").innerHTML = calendar("guest");
+        $("#dateCalendar").innerHTML =
+            calendar("create");
+
+    } else if (mode === "guest") {
+
+        $("#guestCalendar").innerHTML =
+            calendar("guest");
     }
 }
 
 function calendar(mode) {
 
     const preview = mode === "preview";
+
     const finalMode = mode === "final";
 
-    const year = preview
-        ? 2026
-        : state.calendarYear;
+    const year = preview ? 2026 : state.calendarYear;
 
-    const month = preview
-        ? 11
-        : state.calendarMonth;
+    const month = preview ? 11 : state.calendarMonth;
 
     const firstDay = new Date(
         year,
@@ -470,14 +565,14 @@ function calendar(mode) {
 
     let html = "";
 
-    for (const day of weekdays) {
-        html += `
-            <div class="weekday">${day}</div>
-        `;
-    }
+    weekdays.forEach(day => {
+
+        html += `<div class="weekday">${day}</div>`;
+    });
 
     for (let i = 0; i < firstDay; i++) {
-        html += `<div></div>`;
+
+        html += "<div></div>";
     }
 
     for (let day = 1; day <= lastDay; day++) {
@@ -490,6 +585,7 @@ function calendar(mode) {
         let action = "";
 
         if (mode === "create") {
+
             disabled = key < "2026-12-21";
 
             selected = state.tempDates.includes(key);
@@ -498,6 +594,7 @@ function calendar(mode) {
         }
 
         if (mode === "guest") {
+
             candidate = m.dates.includes(key);
 
             disabled = !candidate;
@@ -511,14 +608,18 @@ function calendar(mode) {
         }
 
         if (preview) {
+
             candidate = day >= 22;
+
             disabled = day < 22;
 
             selected = [26, 27].includes(day);
         }
 
         if (finalMode) {
+
             selected = key === m.final.date;
+
             disabled = true;
         }
 
@@ -545,41 +646,38 @@ function calendar(mode) {
 
             <div class="calendar-header">
 
-                ${
-                    preview || finalMode
-                        ? "<span></span>"
-                        : `
-                            <button
-                                class="calendar-arrow"
-                                onclick="moveMonth(-1,'${mode}')"
-                                ${
-                                    year === 2026 &&
-                                    month === 11
-                                    ? "disabled"
-                                    : ""
-                                }
-                            >
-                                ${icon("back", 17)}
-                            </button>
-                        `
-                }
+                ${preview || finalMode ? "<span></span>" : `
+
+                    <button
+                        class="calendar-arrow"
+                        onclick="moveMonth(-1,'${mode}')"
+                        ${
+                            year === 2026 && month === 11
+                                ? "disabled"
+                                : ""
+                        }
+                    >
+                        ${icon("back", 17)}
+                    </button>
+
+                `}
 
                 <strong class="calendar-title">
+
                     ${year}년 ${month + 1}월
+
                 </strong>
 
-                ${
-                    preview || finalMode
-                        ? "<span></span>"
-                        : `
-                            <button
-                                class="calendar-arrow"
-                                onclick="moveMonth(1,'${mode}')"
-                            >
-                                ${icon("right", 17)}
-                            </button>
-                        `
-                }
+                ${preview || finalMode ? "<span></span>" : `
+
+                    <button
+                        class="calendar-arrow"
+                        onclick="moveMonth(1,'${mode}')"
+                    >
+                        ${icon("right", 17)}
+                    </button>
+
+                `}
 
             </div>
 
@@ -593,7 +691,7 @@ function calendar(mode) {
 
 
 /* ========================================
-   04. 랜딩 페이지
+   06. 랜딩 페이지
 ======================================== */
 
 function renderLanding() {
@@ -623,7 +721,7 @@ function renderLanding() {
 
             <div class="landing-preview">
 
-                <div class="preview-paper">
+                <div class="preview-paper" inert>
 
                     <div class="preview-header">
 
@@ -673,7 +771,7 @@ function renderLanding() {
 
             ${bottom(
                 "간편하게 시작하기",
-                "go('login')"
+                "startLogin()"
             )}
 
         </main>
@@ -682,16 +780,162 @@ function renderLanding() {
 
 
 /* ========================================
-   05. 간편 로그인
+   07. 로그인 및 회원가입
 ======================================== */
 
-function socialButtons(guest = false) {
+function startLogin() {
+
+    isInviteLogin = false;
+
+    go("login");
+}
+
+function startInviteLogin() {
+
+    isInviteLogin = true;
+
+    go("login");
+}
+
+function socialButtons(mode) {
+
+    const isSignup = mode === "signup";
 
     const providers = [
-        ["kakao", "●", "카카오로 시작하기"],
-        ["naver", "N", "네이버로 시작하기"],
-        ["apple", "●", "Apple로 시작하기"],
-        ["google", "G", "Google로 시작하기"]
+
+        {
+            name: "kakao",
+            label: "카카오로",
+
+            icon: `
+                <svg viewBox="0 0 32 32">
+
+                    <path
+                        fill="#3C1E1E"
+                        d="
+                            M16 3
+                            C8.3 3 2 7.9 2 14
+                            C2 18 4.8 21.5 9 23.4
+                            L7.5 29L14 24.8
+                            Q15 25 16 25
+                            C23.7 25 30 20.1 30 14
+                            C30 7.9 23.7 3 16 3Z
+                        "
+                    />
+
+                    <text
+                        x="16"
+                        y="16.8"
+                        text-anchor="middle"
+                        fill="white"
+                        font-size="7"
+                        font-weight="700"
+                        font-family="Arial"
+                    >TALK</text>
+
+                </svg>
+            `
+        },
+
+        {
+            name: "naver",
+            label: "네이버로",
+
+            icon: `
+                <svg viewBox="0 0 32 32">
+
+                    <path
+                        fill="white"
+                        d="
+                            M5 5H12L20 16V5H27
+                            V27H20L12 16V27H5Z
+                        "
+                    />
+
+                </svg>
+            `
+        },
+
+        {
+            name: "apple",
+            label: "Apple로",
+
+            icon: `
+                <svg viewBox="0 0 24 24">
+
+                    <path
+                        fill="white"
+                        d="
+                            M17.05 12.54
+                            C17.02 9.75 19.33 8.39 19.43 8.33
+                            C18.12 6.42 16.09 6.16 15.38 6.14
+                            C13.68 5.96 12.03 7.16 11.16 7.16
+                            C10.27 7.16 8.93 6.16 7.49 6.19
+                            C5.64 6.22 3.9 7.29 2.95 8.95
+                            C0.99 12.34 2.45 17.31 4.33 20.05
+                            C5.27 21.39 6.36 22.89 7.8 22.84
+                            C9.21 22.78 9.73 21.94 11.43 21.94
+                            C13.12 21.94 13.61 22.84 15.08 22.81
+                            C16.6 22.78 17.55 21.46 18.46 20.11
+                            C19.54 18.58 19.97 17.06 19.99 16.98
+                            C19.95 16.97 17.08 15.87 17.05 12.54Z
+                            M14.28 4.34
+                            C15.03 3.4 15.54 2.13 15.4 0.83
+                            C14.31 0.88 12.95 1.59 12.17 2.51
+                            C11.48 3.31 10.86 4.63 11.02 5.88
+                            C12.25 5.97 13.51 5.26 14.28 4.34Z
+                        "
+                    />
+
+                </svg>
+            `
+        },
+
+        {
+            name: "google",
+            label: "Google로",
+
+            icon: `
+                <svg viewBox="0 0 48 48">
+
+                    <path
+                        fill="#4285F4"
+                        d="
+                            M46 24.5Q46 22 45.6 20H24V28.5H36.3
+                            Q35.2 33 31.6 35.3L38.5 40.6
+                            Q46 34 46 24.5Z
+                        "
+                    />
+
+                    <path
+                        fill="#34A853"
+                        d="
+                            M24 47Q32.7 47 38.5 40.6L31.6 35.3
+                            Q28.5 37.5 24 37.5Q14.8 37.5 11.6 28.3
+                            L4.5 33.8Q10.5 47 24 47Z
+                        "
+                    />
+
+                    <path
+                        fill="#FBBC05"
+                        d="
+                            M11.6 28.3Q10 24 11.6 19.7
+                            L4.5 14.2Q0 24 4.5 33.8Z
+                        "
+                    />
+
+                    <path
+                        fill="#EA4335"
+                        d="
+                            M24 10.5Q29 10.5 33 14.2L39.7 7.5
+                            Q33.5 1 24 1Q10.5 1 4.5 14.2
+                            L11.6 19.7Q14.8 10.5 24 10.5Z
+                        "
+                    />
+
+                </svg>
+            `
+        }
     ];
 
     return `
@@ -700,21 +944,23 @@ function socialButtons(guest = false) {
             ${providers.map((provider, index) => `
 
                 <button
-                    class="social ${provider[0]}"
-                    onclick="
-                        ${
-                            guest
-                                ? `guestLogin(${index})`
-                                : "go('profile')"
-                        }
-                    "
+                    class="social ${provider.name}"
+                    onclick="handleSocialAuth('${mode}',${index})"
                 >
 
                     <span class="social-icon">
-                        ${provider[1]}
+
+                        ${provider.icon}
+
                     </span>
 
-                    ${provider[2]}
+                    <span>
+
+                        ${provider.label}
+
+                        ${isSignup ? "시작하기" : "계속하기"}
+
+                    </span>
 
                 </button>
 
@@ -726,17 +972,21 @@ function socialButtons(guest = false) {
 
 function renderLogin() {
 
+    authMode = "login";
+
     app.innerHTML = `
         <main class="screen">
 
             ${header(
-                "간편 로그인",
-                "go('landing')"
+                "로그인",
+                isInviteLogin
+                    ? "go('invite')"
+                    : "go('landing')"
             )}
 
-            <div class="content login-content">
+            <div class="content auth-content">
 
-                <div class="login-brand">
+                <div class="auth-brand">
 
                     <span
                         class="typo-logo large"
@@ -744,15 +994,26 @@ function renderLogin() {
                         aria-label="옹기종기"
                     ></span>
 
-                    <h2>친구들과 옹기종기 모여요</h2>
+                    <h2>만나서 반가워요</h2>
 
-                    <p class="sub">
-                        일정부터 정산까지 한곳에서
-                    </p>
+                    <p>사용할 계정을 선택해 주세요.</p>
 
                 </div>
 
-                ${socialButtons()}
+                ${socialButtons("login")}
+
+                <div class="auth-guide">
+
+                    <span>처음 이용하나요?</span>
+
+                    <button
+                        class="auth-link"
+                        onclick="go('signup')"
+                    >
+                        회원가입
+                    </button>
+
+                </div>
 
             </div>
 
@@ -760,9 +1021,84 @@ function renderLogin() {
     `;
 }
 
+function renderSignup() {
+
+    authMode = "signup";
+
+    app.innerHTML = `
+        <main class="screen">
+
+            ${header(
+                "회원가입",
+                "go('login')"
+            )}
+
+            <div class="content auth-content">
+
+                <div class="auth-brand">
+
+                    <span
+                        class="typo-logo large"
+                        role="img"
+                        aria-label="옹기종기"
+                    ></span>
+
+                    <h2>옹기종기에 오신 걸 환영해요</h2>
+
+                    <p>사용할 계정을 선택해 주세요.</p>
+
+                </div>
+
+                ${socialButtons("signup")}
+
+                <div class="auth-guide">
+
+                    <span>이미 가입했나요?</span>
+
+                    <button
+                        class="auth-link"
+                        onclick="go('login')"
+                    >
+                        로그인
+                    </button>
+
+                </div>
+
+            </div>
+
+        </main>
+    `;
+}
+
+function handleSocialAuth(mode, index) {
+
+    if (isInviteLogin) {
+
+        guestLogin(index);
+
+        return;
+    }
+
+    if (mode === "signup") {
+
+        go("profile");
+
+        return;
+    }
+
+    if (state.profile.name.trim()) {
+
+        go("home");
+
+    } else {
+
+        go("profile");
+    }
+}
+
 
 /* ========================================
-   06. 프로필 만들기
+   08. 프로필 설정
 ======================================== */
 
 function renderProfile() {
@@ -774,7 +1110,7 @@ function renderProfile() {
                 "프로필 설정",
                 state.profile.name
                     ? "go('home')"
-                    : "go('login')"
+                    : `go('${authMode}')`
             )}
 
             <div class="content">
@@ -792,7 +1128,7 @@ function renderProfile() {
                     <img
                         id="profileImage"
                         src="./img/${state.profile.character}.png"
-                        alt="선택한 캐릭터"
+                        alt="프로필 캐릭터"
                     >
 
                     <div>
@@ -874,6 +1210,7 @@ function renderProfile() {
 }
 
 function updateNickname(value) {
+
     $("#profileName").textContent =
         value.trim() || "닉네임";
 
@@ -903,24 +1240,25 @@ function saveProfile() {
     const name = $("#nickname").value.trim();
 
     if (!name) {
+
         toast("닉네임을 입력해 주세요.");
+
         return;
     }
 
     state.profile.name = name;
 
     state.meetings.forEach(m => {
+
+        if (m.shared) return;
+
         m.members[0].name = name;
 
-        if (m.people) {
-            const host = m.people.find(
-                person => person.id === 0
-            );
+        const host = m.people.find(
+            person => person.id === 0
+        );
 
-            if (host) {
-                host.name = name;
-            }
-        }
+        if (host) host.name = name;
     });
 
     go("home");
@@ -928,10 +1266,12 @@ function saveProfile() {
 
 
 /* ========================================
-   07. 내 모임
+   09. 내 모임
 ======================================== */
 
 function renderHome() {
+
+    isInviteLogin = false;
 
     app.innerHTML = `
         <main class="screen">
@@ -964,36 +1304,34 @@ function renderHome() {
                     내 모임
                 </h2>
 
-                ${
-                    state.meetings.length === 0
-                        ? `
-                            <div class="empty-meeting">
+                ${state.meetings.length === 0 ? `
 
-                                <img
-                                    src="./img/empty_meeting.png"
-                                    alt=""
-                                >
+                    <div class="empty-meeting">
 
-                                <h2>
-                                    아직 모임이 없어요
-                                </h2>
+                        <img
+                            src="./img/empty_meeting.png"
+                            alt=""
+                        >
 
-                                <p class="sub">
-                                    새 모임을 만들거나 받은 링크로 참여해 보세요.
-                                </p>
+                        <h2>아직 모임이 없어요</h2>
 
-                            </div>
-                        `
-                        : `
-                            <div class="meeting-list">
+                        <p class="sub">
+                            새 모임을 만들거나 받은 링크로 참여해 보세요.
+                        </p>
 
-                                ${state.meetings.map(
-                                    meetingCard
-                                ).join("")}
+                    </div>
 
-                            </div>
-                        `
-                }
+                ` : `
+
+                    <div class="meeting-list">
+
+                        ${state.meetings.map(
+                            meetingCard
+                        ).join("")}
+
+                    </div>
+
+                `}
 
             </div>
 
@@ -1001,6 +1339,7 @@ function renderHome() {
                 "새 모임 만들기",
                 "startMeeting()",
                 false,
+
                 button(
                     "초대 링크로 참여",
                     "openJoinSheet()",
@@ -1012,35 +1351,83 @@ function renderHome() {
     `;
 }
 
-function meetingCard(m) {
+function meetingView(m, today = koreaToday()) {
 
-    const responded = m.members.filter(
-        person => person.responded
-    ).length;
+    if (m.settled) {
 
-    let status = "일정 조율 중";
-    let action = "응답 현황 보기";
+        return [
+            "결과 공유",
+            "정산 내역 보기",
+            "results",
+            "#EAF4ED"
+        ];
+    }
 
-    let description =
-        `${m.members.length}명 중 ${responded}명 응답`;
+    if (m.expenses.length > 0) {
+
+        return [
+            "정산 중",
+            "정산 과정 보기",
+            "expenses",
+            "#FFEDE3"
+        ];
+    }
 
     if (m.final) {
 
-        status = "일정 확정";
-        action = "모임 현황 보기";
+        const past = m.final.date < today;
+
+        return [
+
+            "일정 확정",
+
+            past
+                ? "정산하러 가기"
+                : "확정된 일정 보기",
+
+            past
+                ? "expenses"
+                : "confirmed",
+
+            "#EAF0F4"
+        ];
+    }
+
+    return [
+        "일정 조율 중",
+        "응답 현황 보기",
+        "status",
+        "#FFF8E3"
+    ];
+}
+
+function meetingCard(m) {
+
+    const [
+        status,
+        action,
+        page,
+        color
+    ] = meetingView(m);
+
+    const count = m.members.filter(
+        person => person.responded
+    ).length;
+
+    let description =
+        `${m.members.length}명 중 ${count}명 응답`;
+
+    if (m.final) {
+
+        const date = parseDate(m.final.date);
+
+        const people = m.expenses.length
+            ? m.people.length
+            : m.final.attendees.length;
 
         description =
-            `${longDate(m.final.date)} · ${m.people.length}명`;
-    }
-
-    if (m.expenses.length) {
-        status = "정산 중";
-        action = "정산 내역 보기";
-    }
-
-    if (m.settled) {
-        status = "결과 공유";
-        action = "정산 결과 보기";
+            `${date.getMonth() + 1}월 ` +
+            `${date.getDate()}일 · ${people}명`;
     }
 
     return `
@@ -1048,7 +1435,17 @@ function meetingCard(m) {
 
             <div class="meeting-card-top">
 
-                <div class="meeting-icon">
+                <div
+                    class="meeting-icon"
+                    style="
+                        background:
+                        ${
+                            page === "status"
+                                ? "#FFE9E6"
+                                : "#F6F5F0"
+                        };
+                    "
+                >
 
                     ${icon(
                         m.expenses.length
@@ -1069,7 +1466,10 @@ function meetingCard(m) {
 
                 </div>
 
-                <span class="badge ${m.final ? "green" : ""}">
+                <span
+                    class="badge"
+                    style="background:${color};color:#423C32"
+                >
                     ${status}
                 </span>
 
@@ -1092,20 +1492,42 @@ function openMeeting(id) {
 
     const m = meeting();
 
-    if (m.settled) {
-        go("results");
-    } else if (m.expenses.length) {
-        go("expenses");
-    } else if (m.final) {
-        go("confirmed");
-    } else {
-        go("status");
+    if (!m) return;
+
+    state.expandedMember = null;
+
+    state.expandedResult = null;
+
+    go(meetingView(m)[2]);
+}
+
+let lastHomeDate = koreaToday();
+
+function refreshHomeDate() {
+
+    const today = koreaToday();
+
+    if (today === lastHomeDate) return;
+
+    lastHomeDate = today;
+
+    if (state.screen === "home") {
+
+        renderKeepScroll();
     }
 }
+
+setInterval(refreshHomeDate, 1000);
+
+document.addEventListener(
+    "visibilitychange",
+    refreshHomeDate
+);
 
 function openJoinSheet() {
 
     openSheet(`
+
         ${sheetHeader("초대 링크로 참여")}
 
         <p class="sub">
@@ -1123,6 +1545,7 @@ function openJoinSheet() {
             "모임 확인하기",
             "joinByLink()"
         )}
+
     `);
 }
 
@@ -1130,28 +1553,44 @@ function joinByLink() {
 
     const value = $("#joinLink").value.trim();
 
-    const m = state.meetings.find(
-        item => value.includes(item.code)
-    );
+    if (!value) {
 
-    if (!m) {
-        toast("현재 생성된 모임의 링크를 입력해 주세요.");
+        toast("초대 링크를 입력해 주세요.");
+
         return;
     }
 
-    state.currentId = m.id;
+    const hash = value.split("#")[1];
 
-    go("invite");
+    if (hash && openSharedPage(hash)) return;
+
+    const m = state.meetings.find(
+        item =>
+            value === item.code ||
+            value.endsWith("/" + item.code)
+    );
+
+    if (m) {
+
+        state.currentId = m.id;
+
+        go("invite");
+
+        return;
+    }
+
+    toast("초대 링크를 확인해 주세요.");
 }
 
 
 /* ========================================
-   08. 모임 만들기
+   10. 모임 만들기
 ======================================== */
 
 function startMeeting() {
 
     state.draft = {
+
         name: "",
         dates: [],
         times: [],
@@ -1166,12 +1605,15 @@ function startMeeting() {
 
 function canCreate() {
 
-    const draft = state.draft;
+    const d = state.draft;
 
-    return (
-        draft.name.trim() &&
-        draft.dates.length &&
-        (draft.times.length || draft.anytime)
+    return Boolean(
+
+        d.name.trim() &&
+
+        d.dates.length &&
+
+        (d.times.length || d.anytime)
     );
 }
 
@@ -1200,14 +1642,15 @@ function renderCreate() {
                         <input
                             id="meetingName"
                             class="meeting-name-input"
-                            type="text"
                             maxlength="24"
                             placeholder="모임 이름을 입력해 주세요"
                             value="${esc(d.name)}"
                             oninput="updateMeetingName(this.value)"
                         >
 
-                        <button onclick="$('#meetingName').focus()">
+                        <button
+                            onclick="$('#meetingName').focus()"
+                        >
                             ${icon("edit", 18)}
                         </button>
 
@@ -1221,9 +1664,7 @@ function renderCreate() {
 
                         <h3 class="step-title">
 
-                            <span class="step-number">
-                                1
-                            </span>
+                            <span class="step-number">1</span>
 
                             후보 날짜를 골라요
 
@@ -1233,37 +1674,43 @@ function renderCreate() {
                             class="small-btn"
                             onclick="openDateSheet()"
                         >
+
                             ${icon("calendar", 15)}
+
                             날짜 선택
+
                         </button>
 
                     </div>
 
-                    ${
-                        d.dates.length
-                            ? `
-                                <div class="chips">
+                    ${d.dates.length ? `
 
-                                    ${d.dates.map(date => `
+                        <div class="chips applied-dates">
 
-                                        <button
-                                            class="chip"
-                                            onclick="removeDate('${date}')"
-                                        >
-                                            ${shortDate(date)}
-                                            <span>×</span>
-                                        </button>
+                            ${d.dates.map(date => `
 
-                                    `).join("")}
+                                <button
+                                    class="chip"
+                                    onclick="removeDate('${date}')"
+                                >
 
-                                </div>
-                            `
-                            : `
-                                <p class="sub">
-                                    날짜를 선택해 주세요.
-                                </p>
-                            `
-                    }
+                                    ${shortDate(date)}
+
+                                    <span>×</span>
+
+                                </button>
+
+                            `).join("")}
+
+                        </div>
+
+                    ` : `
+
+                        <p class="sub">
+                            날짜를 선택해 주세요.
+                        </p>
+
+                    `}
 
                 </section>
 
@@ -1273,9 +1720,7 @@ function renderCreate() {
 
                         <h3 class="step-title">
 
-                            <span class="step-number">
-                                2
-                            </span>
+                            <span class="step-number">2</span>
 
                             후보 시간을 골라요
 
@@ -1285,53 +1730,62 @@ function renderCreate() {
                             class="small-btn"
                             onclick="openTimeSheet()"
                         >
+
                             ${icon("plus", 15)}
+
                             시간 선택
+
                         </button>
 
                     </div>
 
-                    ${
-                        d.anytime || d.times.length
-                            ? `
-                                <div class="chips">
+                    ${d.anytime || d.times.length ? `
 
-                                    ${
-                                        d.anytime
-                                            ? `
-                                                <button
-                                                    class="chip"
-                                                    onclick="removeAnytime()"
-                                                >
-                                                    아무 때나 가능
-                                                    <span>×</span>
-                                                </button>
-                                            `
-                                            : d.times.map(time => `
+                        <div class="chips applied-times">
 
-                                                <button
-                                                    class="chip"
-                                                    onclick="removeTime('${time}')"
-                                                >
-                                                    ${time}
-                                                    <span>×</span>
-                                                </button>
+                            ${d.anytime ? `
 
-                                            `).join("")
-                                    }
+                                <button
+                                    class="chip anytime"
+                                    onclick="removeAnytime()"
+                                >
 
-                                </div>
+                                    아무 때나 가능
 
-                                <p class="sub">
-                                    선택한 모든 날짜에 같은 시간 후보를 적용해요.
-                                </p>
-                            `
-                            : `
-                                <p class="sub">
-                                    시간을 선택해 주세요.
-                                </p>
-                            `
-                    }
+                                    <span>×</span>
+
+                                </button>
+
+                            ` : d.times.map(time => `
+
+                                <button
+                                    class="chip"
+                                    onclick="removeTime('${time}')"
+                                >
+
+                                    ${time}
+
+                                    <span>×</span>
+
+                                </button>
+
+                            `).join("")}
+
+                        </div>
+
+                        <p class="sub">
+
+                            선택한 모든 날짜에 같은 시간 후보를 적용해요.
+
+                        </p>
+
+                    ` : `
+
+                        <p class="sub">
+                            시간을 선택해 주세요.
+                        </p>
+
+                    `}
 
                 </section>
 
@@ -1350,12 +1804,14 @@ function renderCreate() {
 }
 
 function updateMeetingName(value) {
+
     state.draft.name = value;
 
     $("#createButton").disabled = !canCreate();
 }
 
 function removeDate(date) {
+
     state.draft.dates = state.draft.dates.filter(
         item => item !== date
     );
@@ -1364,6 +1820,7 @@ function removeDate(date) {
 }
 
 function removeTime(time) {
+
     state.draft.times = state.draft.times.filter(
         item => item !== time
     );
@@ -1372,6 +1829,7 @@ function removeTime(time) {
 }
 
 function removeAnytime() {
+
     state.draft.anytime = false;
 
     renderKeepScroll();
@@ -1379,8 +1837,210 @@ function removeAnytime() {
 
 
 /* ========================================
-   09. 후보 날짜 선택
-   날짜 클릭 시 모달 재생성 방지
+   11. 날짜 및 시간 가로 슬라이드
+======================================== */
+
+function enableTimeDrag(container) {
+
+    if (container.dataset.dragReady === "true") {
+        return;
+    }
+
+    container.dataset.dragReady = "true";
+
+    let isDown = false;
+    let dragging = false;
+
+    let startX = 0;
+    let startScroll = 0;
+
+    let suppressClick = false;
+
+    container.addEventListener(
+        "pointerdown",
+        event => {
+
+            if (
+                event.pointerType !== "mouse" ||
+                event.button !== 0
+            ) return;
+
+            isDown = true;
+            dragging = false;
+            suppressClick = false;
+
+            startX = event.clientX;
+            startScroll = container.scrollLeft;
+        }
+    );
+
+    container.addEventListener(
+        "pointermove",
+        event => {
+
+            if (!isDown) return;
+
+            if (event.pointerType !== "mouse") return;
+
+            const distance = event.clientX - startX;
+
+            if (!dragging && Math.abs(distance) > 5) {
+
+                dragging = true;
+
+                container.classList.add("dragging");
+
+                container.setPointerCapture(
+                    event.pointerId
+                );
+            }
+
+            if (dragging) {
+
+                event.preventDefault();
+
+                container.scrollLeft =
+                    startScroll - distance;
+            }
+        }
+    );
+
+    function stopDrag(event) {
+
+        if (!isDown) return;
+
+        isDown = false;
+
+        if (dragging) {
+
+            suppressClick = true;
+
+            setTimeout(() => {
+
+                suppressClick = false;
+
+            }, 0);
+        }
+
+        dragging = false;
+
+        container.classList.remove("dragging");
+
+        if (
+            container.hasPointerCapture(
+                event.pointerId
+            )
+        ) {
+
+            container.releasePointerCapture(
+                event.pointerId
+            );
+        }
+    }
+
+    container.addEventListener("pointerup", stopDrag);
+
+    container.addEventListener("pointercancel", stopDrag);
+
+    container.addEventListener(
+        "pointerleave",
+        event => {
+
+            if (!dragging) stopDrag(event);
+        }
+    );
+
+    container.addEventListener(
+        "click",
+        event => {
+
+            if (suppressClick) {
+
+                event.preventDefault();
+
+                event.stopImmediatePropagation();
+
+                suppressClick = false;
+            }
+        },
+        true
+    );
+
+    container.addEventListener(
+        "wheel",
+        event => {
+
+            if (
+                container.scrollWidth <=
+                container.clientWidth
+            ) return;
+
+            if (
+                Math.abs(event.deltaX) >
+                Math.abs(event.deltaY)
+            ) return;
+
+            const maxScroll =
+                container.scrollWidth -
+                container.clientWidth;
+
+            if (
+                event.deltaY < 0 &&
+                container.scrollLeft <= 0
+            ) return;
+
+            if (
+                event.deltaY > 0 &&
+                container.scrollLeft >= maxScroll - 1
+            ) return;
+
+            event.preventDefault();
+
+            container.scrollLeft += event.deltaY;
+        },
+        { passive: false }
+    );
+}
+
+function scrollToChip(container, value) {
+
+    if (!value) return;
+
+    requestAnimationFrame(() => {
+
+        const target = container.querySelector(
+            `[data-value="${value}"]`
+        );
+
+        if (!target) return;
+
+        const box = container.getBoundingClientRect();
+
+        const chip = target.getBoundingClientRect();
+
+        let nextScroll = container.scrollLeft;
+
+        if (chip.right > box.right) {
+
+            nextScroll += chip.right - box.right + 8;
+        }
+
+        if (chip.left < box.left) {
+
+            nextScroll -= box.left - chip.left + 8;
+        }
+
+        container.scrollTo({
+
+            left: nextScroll,
+            behavior: "smooth"
+        });
+    });
+}
+
+
+/* ========================================
+   12. 후보 날짜 선택
 ======================================== */
 
 function openDateSheet() {
@@ -1388,6 +2048,7 @@ function openDateSheet() {
     state.tempDates = [...state.draft.dates];
 
     openSheet(`
+
         ${sheetHeader("후보 날짜를 골라요")}
 
         <div class="meeting-name-box">
@@ -1395,7 +2056,9 @@ function openDateSheet() {
             <label>모임 이름</label>
 
             <strong>
+
                 ${esc(state.draft.name || "모임 이름 미입력")}
+
             </strong>
 
         </div>
@@ -1408,7 +2071,9 @@ function openDateSheet() {
         </p>
 
         <div id="dateCalendar">
+
             ${calendar("create")}
+
         </div>
 
         <div class="sheet-selection">
@@ -1429,7 +2094,8 @@ function openDateSheet() {
             !state.tempDates.length,
             "applyDatesButton"
         )}
-    `);
+
+    `, true);
 
     updateDateSelection();
 }
@@ -1442,16 +2108,19 @@ function toggleDate(date) {
             item => item !== date
         );
 
+        updateDateSelection();
+
     } else {
 
         state.tempDates.push(date);
-        state.tempDates.sort();
-    }
 
-    updateDateSelection();
+        state.tempDates.sort();
+
+        updateDateSelection(date);
+    }
 }
 
-function updateDateSelection() {
+function updateDateSelection(addedDate = null) {
 
     document
         .querySelectorAll("#dateCalendar .day")
@@ -1472,27 +2141,44 @@ function updateDateSelection() {
             );
         });
 
-    $("#selectedDateChips").innerHTML =
-        state.tempDates.length
-            ? state.tempDates.map(date => `
+    const container = $("#selectedDateChips");
 
-                <button
-                    class="chip"
-                    onclick="toggleDate('${date}')"
-                >
-                    ${shortDate(date)}
-                    <span>×</span>
-                </button>
+    const previousScroll = container.scrollLeft;
 
-            `).join("")
-            : `
-                <span class="sub">
-                    선택한 날짜가 없어요.
-                </span>
-            `;
+    container.innerHTML = state.tempDates.length
+
+        ? state.tempDates.map(date => `
+
+            <button
+                class="chip"
+                data-value="${date}"
+                onclick="toggleDate('${date}')"
+            >
+
+                ${shortDate(date)}
+
+                <span>×</span>
+
+            </button>
+
+        `).join("")
+
+        : `
+            <span class="sub">
+
+                선택한 날짜가 없어요.
+
+            </span>
+        `;
 
     $("#applyDatesButton").disabled =
         !state.tempDates.length;
+
+    enableTimeDrag(container);
+
+    container.scrollLeft = previousScroll;
+
+    scrollToChip(container, addedDate);
 }
 
 function applyDates() {
@@ -1500,12 +2186,13 @@ function applyDates() {
     state.draft.dates = [...state.tempDates];
 
     closeModal();
+
     renderKeepScroll();
 }
 
 
 /* ========================================
-   10. 후보 시간 선택
+   13. 후보 시간 선택
 ======================================== */
 
 function wheelHTML(id, values) {
@@ -1517,7 +2204,6 @@ function wheelHTML(id, values) {
 
                 <button
                     class="wheel-item"
-                    data-index="${index}"
                     onclick="moveWheel('${id}',${index})"
                 >
                     ${value}
@@ -1532,13 +2218,17 @@ function wheelHTML(id, values) {
 function openTimeSheet() {
 
     state.tempTimes = [...state.draft.times];
+
     state.tempAnytime = state.draft.anytime;
 
     openSheet(`
+
         ${sheetHeader("후보 시간을 골라요")}
 
         <p class="sub">
+
             휠을 돌려 시간을 고르고 하나씩 추가해 주세요.
+
         </p>
 
         <div class="wheel-wrap">
@@ -1605,22 +2295,18 @@ function openTimeSheet() {
             true,
             "applyTimesButton"
         )}
-    `);
 
-    initializeWheel(
-        "periodWheel",
-        state.wheel.period
-    );
+    `, true);
 
-    initializeWheel(
-        "hourWheel",
-        state.wheel.hour
-    );
+    const initial = { ...state.wheel };
 
-    initializeWheel(
-        "minuteWheel",
-        state.wheel.minute
-    );
+    initializeWheel("periodWheel", initial.period);
+
+    initializeWheel("hourWheel", initial.hour);
+
+    initializeWheel("minuteWheel", initial.minute);
+
+    updateWheel();
 
     updateTimeSelection();
 }
@@ -1631,15 +2317,13 @@ function initializeWheel(id, initialIndex) {
 
     element.scrollTop = initialIndex * 36;
 
-    element.addEventListener("scroll", () => {
-        updateWheel();
-    });
-
-    updateWheel();
+    element.addEventListener("scroll", updateWheel);
 }
 
 function moveWheel(id, index) {
+
     document.getElementById(id).scrollTo({
+
         top: index * 36,
         behavior: "smooth"
     });
@@ -1677,6 +2361,7 @@ function updateWheel() {
     });
 
     if ($("#addTimeButton")) {
+
         $("#addTimeButton").textContent =
             `${currentWheelTime()} 추가하기`;
     }
@@ -1693,24 +2378,32 @@ function currentWheelTime() {
 
 function addTime() {
 
+    updateWheel();
+
     const time = currentWheelTime();
 
     if (state.tempTimes.includes(time)) {
+
         toast("이미 추가한 시간이에요.");
+
         return;
     }
 
     state.tempAnytime = false;
+
     $("#anytimeCheck").checked = false;
 
     state.tempTimes.push(time);
+
     state.tempTimes.sort();
 
-    updateTimeSelection();
+    updateTimeSelection(time);
 }
 
 function toggleAnytime(checked) {
+
     state.tempAnytime = checked;
+
     updateTimeSelection();
 }
 
@@ -1723,28 +2416,51 @@ function removeTempTime(time) {
     updateTimeSelection();
 }
 
-function updateTimeSelection() {
+function updateTimeSelection(addedTime = null) {
 
-    $("#selectedTimeChips").innerHTML =
-        state.tempAnytime
-            ? `<span class="chip">아무 때나 가능</span>`
-            : state.tempTimes.length
-                ? state.tempTimes.map(time => `
+    const container = $("#selectedTimeChips");
 
-                    <button
-                        class="chip"
-                        onclick="removeTempTime('${time}')"
-                    >
-                        ${time}
-                        <span>×</span>
-                    </button>
+    const previousScroll = container.scrollLeft;
 
-                `).join("")
-                : `<span class="sub">추가한 시간이 없어요.</span>`;
+    container.innerHTML = state.tempAnytime
+
+        ? `<span class="chip">아무 때나 가능</span>`
+
+        : state.tempTimes.length
+
+            ? state.tempTimes.map(time => `
+
+                <button
+                    class="chip"
+                    data-value="${time}"
+                    onclick="removeTempTime('${time}')"
+                >
+
+                    ${time}
+
+                    <span>×</span>
+
+                </button>
+
+            `).join("")
+
+            : `
+                <span class="sub">
+
+                    추가한 시간이 없어요.
+
+                </span>
+            `;
 
     $("#applyTimesButton").disabled =
         !state.tempAnytime &&
         !state.tempTimes.length;
+
+    enableTimeDrag(container);
+
+    container.scrollLeft = previousScroll;
+
+    scrollToChip(container, addedTime);
 }
 
 function applyTimes() {
@@ -1756,12 +2472,13 @@ function applyTimes() {
         : [...state.tempTimes];
 
     closeModal();
+
     renderKeepScroll();
 }
 
 
 /* ========================================
-   11. 모임 생성 및 초대 링크
+   14. 모임 생성
 ======================================== */
 
 function createMeeting() {
@@ -1769,7 +2486,9 @@ function createMeeting() {
     if (!canCreate()) return;
 
     const names = [
+
         state.profile.name,
+
         ...demoMembers
             .filter(name => name !== state.profile.name)
             .slice(0, 7)
@@ -1778,6 +2497,7 @@ function createMeeting() {
     const id = Date.now();
 
     const newMeeting = {
+
         id,
 
         code: Math.random()
@@ -1794,13 +2514,16 @@ function createMeeting() {
             : [...state.draft.times],
 
         members: names.map((name, index) => ({
+
             id: index,
             name,
+
             responded: false,
             answers: {}
         })),
 
         refreshStep: 0,
+
         final: null,
 
         people: [],
@@ -1812,16 +2535,38 @@ function createMeeting() {
     state.meetings.unshift(newMeeting);
 
     state.currentId = id;
+
     state.selectedCandidate = null;
+
+    state.expandedMember = null;
+
+    state.expandedResult = null;
 
     go("created");
 }
 
 function inviteLink() {
+
+    const m = meeting();
+
+    const data = {
+
+        code: m.code,
+        name: m.name,
+        dates: m.dates,
+        times: m.times,
+
+        members: m.members.map(person => ({
+
+            id: person.id,
+            name: person.name
+        }))
+    };
+
     return (
         location.href.split("#")[0] +
         "#invite=" +
-        meeting().code
+        encodeURIComponent(JSON.stringify(data))
     );
 }
 
@@ -1838,26 +2583,34 @@ async function copyText(text) {
         const textarea = document.createElement("textarea");
 
         textarea.value = text;
+
         textarea.style.position = "fixed";
+
         textarea.style.left = "-9999px";
 
         document.body.appendChild(textarea);
 
         textarea.select();
 
-        let succeeded = false;
+        let copied = false;
 
         try {
-            succeeded = document.execCommand("copy");
+
+            copied = document.execCommand("copy");
+
         } catch {
-            succeeded = false;
+
+            copied = false;
         }
 
         textarea.remove();
 
-        if (succeeded) {
+        if (copied) {
+
             toast("링크가 복사되었어요.");
+
         } else {
+
             window.prompt(
                 "링크를 직접 복사해 주세요.",
                 text
@@ -1865,6 +2618,11 @@ async function copyText(text) {
         }
     }
 }
+
+
+/* ========================================
+   15. 모임 생성 완료
+======================================== */
 
 function renderCreated() {
 
@@ -1882,13 +2640,15 @@ function renderCreated() {
 
                 <img
                     class="complete-illustration"
-                    src="./img/peep_invite.png"
-                    alt=""
+                    src="./img/meeting_created.png"
+                    alt="편지봉투에서 나온 병아리"
                 >
 
                 <h2>모임이 만들어졌어요!</h2>
 
-                <p class="sub">${esc(m.name)}</p>
+                <p class="sub">
+                    ${esc(m.name)}
+                </p>
 
                 <div class="link-section">
 
@@ -1924,15 +2684,7 @@ function renderCreated() {
 
 
 /* ========================================
-   12. 모임 초대장
-
-   병아리 이미지
-   ./img/light.png
-
-   중앙 로고
-   ./img/logo.fin.png
-
-   편지봉투는 SVG로 제작
+   16. 모임 초대장
 ======================================== */
 
 function renderInvite() {
@@ -1960,8 +2712,6 @@ function renderInvite() {
 
                 <div class="invite-card">
 
-                    <!-- 병아리와 반짝이 -->
-
                     <img
                         class="invite-chick"
                         src="./img/light.png"
@@ -1969,44 +2719,44 @@ function renderInvite() {
                         draggable="false"
                     >
 
-                    <!-- 편지봉투 뒷면 -->
-
                     <div class="envelope-back"></div>
-
-                    <!-- 흰색 초대장 -->
 
                     <div class="invite-paper">
 
                         <h2 style="font-size:${titleSize}cqw">
+
                             ${esc(m.name)}
+
                         </h2>
 
                         <p>
+
                             ${esc(m.members[0].name)}님이 모임에 초대했어요.
+
                         </p>
 
                         <div class="invite-details">
 
                             <div class="row">
 
-                                <strong>
-                                    초대자
-                                </strong>
+                                <strong>초대자</strong>
 
                                 <span>
+
                                     ${esc(m.members[0].name)}
+
                                 </span>
 
                             </div>
 
                             <div class="row">
 
-                                <strong>
-                                    참여 인원
-                                </strong>
+                                <strong>참여 인원</strong>
 
                                 <span>
+
                                     ${m.members.length}명
+
                                 </span>
 
                             </div>
@@ -2015,15 +2765,12 @@ function renderInvite() {
 
                     </div>
 
-                    <!-- 편지봉투 앞면 -->
-
                     <div class="envelope-front">
 
                         <svg
                             viewBox="0 0 365 231"
                             preserveAspectRatio="none"
                             xmlns="http://www.w3.org/2000/svg"
-                            aria-hidden="true"
                         >
 
                             <defs>
@@ -2070,31 +2817,15 @@ function renderInvite() {
 
                             </defs>
 
-                            <!-- 왼쪽 상단 접힘 -->
-
                             <path
-                                d="
-                                    M0 28
-                                    Q0 14 15 4
-                                    L15 40
-                                    Z
-                                "
+                                d="M0 28Q0 14 15 4L15 40Z"
                                 fill="#FFDA73"
                             />
 
-                            <!-- 오른쪽 상단 접힘 -->
-
                             <path
-                                d="
-                                    M365 28
-                                    Q365 14 350 4
-                                    L350 40
-                                    Z
-                                "
+                                d="M365 28Q365 14 350 4L350 40Z"
                                 fill="#FFDA73"
                             />
-
-                            <!-- 양쪽 봉투 -->
 
                             <path
                                 d="
@@ -2104,16 +2835,13 @@ function renderInvite() {
                                     V210
                                     Q365 231 344 231
                                     H21
-                                    Q0 231 0 210
-                                    Z
+                                    Q0 231 0 210Z
                                 "
                                 fill="url(#envelopeYellow)"
                                 stroke="#FFFFFF"
                                 stroke-width="1.2"
                                 stroke-linejoin="round"
                             />
-
-                            <!-- 하단 접힘 -->
 
                             <path
                                 d="
@@ -2122,8 +2850,7 @@ function renderInvite() {
                                     L359 225
                                     Q354 231 344 231
                                     H21
-                                    Q11 231 6 225
-                                    Z
+                                    Q11 231 6 225Z
                                 "
                                 fill="url(#envelopeLight)"
                                 stroke="#FFFFFF"
@@ -2134,8 +2861,6 @@ function renderInvite() {
                         </svg>
 
                     </div>
-
-                    <!-- 옹기종기 중앙 로고 -->
 
                     <div
                         class="invite-seal"
@@ -2149,7 +2874,7 @@ function renderInvite() {
 
             ${bottom(
                 "모임 참여하기",
-                "go('guestLogin')"
+                "startInviteLogin()"
             )}
 
         </main>
@@ -2158,58 +2883,25 @@ function renderInvite() {
 
 
 /* ========================================
-   13. 참여자 간편 로그인
+   17. 참여자 로그인 처리
 ======================================== */
-
-function renderGuestLogin() {
-
-    const m = meeting();
-
-    app.innerHTML = `
-        <main class="screen">
-
-            ${header(
-                "간편 로그인",
-                "go('invite')"
-            )}
-
-            <div class="content login-content">
-
-                <div class="login-brand">
-
-                    <span
-                        class="typo-logo large"
-                        role="img"
-                        aria-label="옹기종기"
-                    ></span>
-
-                    <h2>
-                        ${esc(m.members[0].name)}님께 초대받은 모임으로
-                    </h2>
-
-                    <p class="sub">
-                        ${esc(m.name)}
-                    </p>
-
-                </div>
-
-                ${socialButtons(true)}
-
-            </div>
-
-        </main>
-    `;
-}
 
 function guestLogin(index) {
 
     const m = meeting();
 
-    state.guestId = index + 1;
+    const guest =
+        m.members[index + 1] ||
+        m.members[1];
 
-    const guest = m.members.find(
-        person => person.id === state.guestId
-    );
+    if (!guest) {
+
+        toast("참여자 정보를 확인해 주세요.");
+
+        return;
+    }
+
+    state.guestId = guest.id;
 
     state.availability = JSON.parse(
         JSON.stringify(guest.answers)
@@ -2218,6 +2910,7 @@ function guestLogin(index) {
     const date = parseDate(m.dates[0]);
 
     state.calendarYear = date.getFullYear();
+
     state.calendarMonth = date.getMonth();
 
     go("availability");
@@ -2225,7 +2918,7 @@ function guestLogin(index) {
 
 
 /* ========================================
-   14. 가능한 일정 선택
+   18. 가능한 일정 선택
 ======================================== */
 
 function renderAvailability() {
@@ -2237,17 +2930,21 @@ function renderAvailability() {
 
             ${header(
                 "가능한 일정 선택",
-                "go('guestLogin')"
+                `go('${authMode}')`
             )}
 
             <div class="content availability-content">
 
                 <h2 class="page-title">
+
                     ${esc(m.name)}
+
                 </h2>
 
                 <p class="sub">
+
                     참석할 수 있는 날짜와 시간을 모두 골라 주세요.
+
                 </p>
 
                 <section class="section">
@@ -2265,7 +2962,9 @@ function renderAvailability() {
                     </div>
 
                     <div id="guestCalendar">
+
                         ${calendar("guest")}
+
                     </div>
 
                 </section>
@@ -2359,6 +3058,7 @@ function toggleGuestTime(date, time) {
     } else {
 
         list.push(time);
+
         list.sort();
     }
 
@@ -2382,87 +3082,89 @@ function updateGuestTimes() {
         state.availability
     ).sort();
 
-    $("#guestTimes").innerHTML =
-        dates.length
-            ? dates.map(date => {
+    $("#guestTimes").innerHTML = dates.length
 
-                const selected =
-                    state.availability[date];
+        ? dates.map(date => {
 
-                const allSelected =
-                    selected.length === m.times.length;
+            const selected =
+                state.availability[date];
 
-                return `
-                    <div class="time-card">
+            const allSelected =
+                selected.length === m.times.length;
 
-                        <div class="row">
+            return `
+                <div class="time-card">
 
-                            <strong>
-                                ${longDate(date)}
-                            </strong>
+                    <div class="row">
 
-                            <label class="checkbox-label">
+                        <strong>
+                            ${longDate(date)}
+                        </strong>
 
-                                <input
-                                    type="checkbox"
-                                    ${allSelected ? "checked" : ""}
-                                    onchange="
-                                        toggleGuestAll(
-                                            '${date}',
-                                            this.checked
-                                        )
-                                    "
-                                >
+                        <label class="checkbox-label">
 
-                                이날은 아무 때나
+                            <input
+                                type="checkbox"
+                                ${allSelected ? "checked" : ""}
+                                onchange="
+                                    toggleGuestAll(
+                                        '${date}',
+                                        this.checked
+                                    )
+                                "
+                            >
 
-                            </label>
+                            이날은 아무 때나
 
-                        </div>
-
-                        <div class="time-options">
-
-                            ${m.times.map(time => `
-
-                                <button
-                                    class="
-                                        time-option
-                                        ${
-                                            selected.includes(time)
-                                                ? "selected"
-                                                : ""
-                                        }
-                                    "
-                                    onclick="
-                                        toggleGuestTime(
-                                            '${date}',
-                                            '${time}'
-                                        )
-                                    "
-                                >
-                                    ${time}
-                                </button>
-
-                            `).join("")}
-
-                        </div>
+                        </label>
 
                     </div>
-                `;
-            }).join("")
-            : `
-                <p
-                    class="sub"
-                    style="margin-top:14px"
-                >
-                    먼저 가능한 날짜를 선택해 주세요.
-                </p>
+
+                    <div class="time-options">
+
+                        ${m.times.map(time => `
+
+                            <button
+                                class="
+                                    time-option
+                                    ${
+                                        selected.includes(time)
+                                            ? "selected"
+                                            : ""
+                                    }
+                                "
+                                onclick="
+                                    toggleGuestTime(
+                                        '${date}',
+                                        '${time}'
+                                    )
+                                "
+                            >
+
+                                ${time}
+
+                            </button>
+
+                        `).join("")}
+
+                    </div>
+
+                </div>
             `;
+        }).join("")
+
+        : `
+            <p class="sub" style="margin-top:14px">
+
+                먼저 가능한 날짜를 선택해 주세요.
+
+            </p>
+        `;
 
     const count = Object.values(
         state.availability
     ).reduce(
-        (total, times) => total + times.length,
+        (sum, times) => sum + times.length,
         0
     );
 
@@ -2483,11 +3185,13 @@ function submitAvailability() {
 
     guest.answers = {};
 
-    for (const [date, times] of Object.entries(
-        state.availability
-    )) {
+    for (
+        const [date, times]
+        of Object.entries(state.availability)
+    ) {
 
         if (times.length) {
+
             guest.answers[date] = [...times];
         }
     }
@@ -2499,7 +3203,7 @@ function submitAvailability() {
 
 
 /* ========================================
-   15. 일정 제출 완료
+   19. 일정 제출 완료
 ======================================== */
 
 function renderSubmitted() {
@@ -2529,18 +3233,20 @@ function renderSubmitted() {
                     제출 완료
                 </span>
 
-                <h2>
-                    가능한 일정을 보냈어요
-                </h2>
+                <h2>가능한 일정을 보냈어요</h2>
 
                 <p class="sub">
+
                     확정된 일정은 모임 현황에서 확인할 수 있어요.
+
                 </p>
 
                 <div class="card response-summary">
 
                     <h3 class="section-title">
+
                         ${esc(m.name)}
+
                     </h3>
 
                     ${
@@ -2555,11 +3261,13 @@ function renderSubmitted() {
                                     </span>
 
                                     <strong>
+
                                         ${
                                             times.length === m.times.length
                                                 ? "후보 시간 모두 가능"
                                                 : times.join(" · ")
                                         }
+
                                     </strong>
 
                                 </div>
@@ -2582,10 +3290,11 @@ function renderSubmitted() {
 
 
 /* ========================================
-   16. 응답 현황
+   20. 응답 현황 데이터
 ======================================== */
 
 function answerCount(person) {
+
     return Object.values(person.answers)
         .reduce(
             (sum, times) => sum + times.length,
@@ -2596,9 +3305,12 @@ function answerCount(person) {
 function allSlots(m) {
 
     return m.dates.flatMap(date =>
+
         m.times.map(time => ({
+
             date,
             time,
+
             key: `${date}|${time}`
         }))
     );
@@ -2612,12 +3324,17 @@ function refreshResponses() {
 
     m.refreshStep++;
 
+    // 첫 번째 새로고침 5명
+    // 두 번째 새로고침 8명
+
     const target = m.refreshStep === 1
-        ? Math.min(6, m.members.length)
+
+        ? Math.min(5, m.members.length)
+
         : m.members.length;
 
     let count = m.members.filter(
-        member => member.responded
+        person => person.responded
     ).length;
 
     for (const member of m.members) {
@@ -2637,6 +3354,7 @@ function refreshResponses() {
             if (!available) return;
 
             if (!member.answers[slot.date]) {
+
                 member.answers[slot.date] = [];
             }
 
@@ -2646,6 +3364,7 @@ function refreshResponses() {
         });
 
         member.responded = true;
+
         count++;
     }
 
@@ -2664,6 +3383,11 @@ function toggleMember(id) {
     renderKeepScroll();
 }
 
+
+/* ========================================
+   21. 응답자 및 미응답자 목록
+======================================== */
+
 function memberGroup(title, members, responded) {
 
     if (!members.length) return "";
@@ -2679,7 +3403,9 @@ function memberGroup(title, members, responded) {
                     count-badge
                     ${responded ? "done" : ""}
                 ">
+
                     ${members.length}
+
                 </span>
 
             </h3>
@@ -2709,67 +3435,67 @@ function memberGroup(title, members, responded) {
                                 "></span>
 
                                 <strong>
+
                                     ${esc(member.name)}
+
                                 </strong>
 
-                                ${
-                                    member.id === 0
-                                        ? `
-                                            <span class="host-badge">
-                                                총무
-                                            </span>
-                                        `
-                                        : ""
-                                }
+                                ${member.id === 0 ? `
 
-                                ${
-                                    responded
-                                        ? `
-                                            <span class="sub">
-                                                ${answerCount(member)}개 선택
-                                            </span>
+                                    <span class="host-badge">
+                                        총무
+                                    </span>
 
-                                            ${icon(
-                                                expanded ? "up" : "down",
-                                                15
-                                            )}
-                                        `
-                                        : ""
-                                }
+                                ` : ""}
+
+                                ${responded ? `
+
+                                    <span class="sub">
+
+                                        ${answerCount(member)}개 선택
+
+                                    </span>
+
+                                    ${icon(
+                                        expanded ? "up" : "down",
+                                        15
+                                    )}
+
+                                ` : ""}
 
                             </button>
 
-                            ${
-                                expanded && responded
-                                    ? `
-                                        <div class="member-detail">
+                            ${expanded && responded ? `
 
-                                            ${
-                                                Object.entries(member.answers)
-                                                    .map(([date, times]) => `
+                                <div class="member-detail">
 
-                                                        <div class="row">
+                                    ${
+                                        Object.entries(member.answers)
+                                            .sort()
+                                            .map(([date, times]) => `
 
-                                                            <span>
-                                                                ${longDate(date)}
-                                                            </span>
+                                                <div class="row">
 
-                                                            <span>
-                                                                ${times.join(" · ")}
-                                                            </span>
+                                                    <span>
+                                                        ${longDate(date)}
+                                                    </span>
 
-                                                        </div>
+                                                    <span>
+                                                        ${times.join(" · ")}
+                                                    </span>
 
-                                                    `).join("")
-                                            }
+                                                </div>
 
-                                        </div>
-                                    `
-                                    : ""
-                            }
+                                            `).join("")
+                                    }
+
+                                </div>
+
+                            ` : ""}
 
                         </div>
                     `;
+
                 }).join("")}
 
             </div>
@@ -2778,37 +3504,81 @@ function memberGroup(title, members, responded) {
     `;
 }
 
+
+/* ========================================
+   22. 응답 현황 화면
+======================================== */
+
 function renderStatus() {
 
     const m = meeting();
 
     const done = m.members.filter(
-        member => member.responded
+        person => person.responded
     );
 
     const waiting = m.members.filter(
-        member => !member.responded
+        person => !person.responded
     );
 
     const total = m.members.length;
 
-    const percentage = Math.round(
-        done.length / total * 100
-    );
+    const percentage = total
+
+        ? Math.round(done.length / total * 100)
+
+        : 0;
+
+    let characterImage = "";
+
+    let characterClass = "";
+
+    // 응답자 0~1명
+
+    if (done.length <= 1) {
+
+        characterImage = "./img/0_per.webp";
+
+        characterClass = "progress-zero";
+
+    } else if (done.length === total) {
+
+        characterImage = "./img/100_per.webp";
+
+        characterClass = "progress-complete";
+
+    } else {
+
+        characterImage = "./img/50_per.webp";
+
+        characterClass = "progress-middle";
+    }
 
     const title =
         done.length === 0
+
             ? "아직 응답한 사람이 없어요"
+
             : done.length === total
+
                 ? `${total}명 모두 응답했어요!`
+
                 : `${total}명 중 ${done.length}명이 응답했어요`;
 
+    const description =
+        waiting.length > 0
+
+            ? `${waiting.length}명의 응답을 기다리고 있어요.`
+
+            : "후보별 인원을 비교해 보세요.";
+
     app.innerHTML = `
-        <main class="screen">
+        <main class="screen response-status-screen">
 
             ${header(
                 "응답 현황",
                 "go('home')",
+
                 `
                     <button
                         class="header-right"
@@ -2829,26 +3599,24 @@ function renderStatus() {
 
                     <h3>${title}</h3>
 
-                    <p>
-                        ${
-                            waiting.length
-                                ? `${waiting.length}명의 응답을 기다리고 있어요.`
-                                : "후보별 인원을 비교해 보세요."
-                        }
-                    </p>
+                    <p>${description}</p>
 
                     <img
-                        class="
-                            progress-chick
-                            ${done.length === 0 ? "waiting" : ""}
-                        "
-                        src="./img/peep.png"
+                        class="status-character ${characterClass}"
+                        src="${characterImage}"
                         alt=""
+                        draggable="false"
                     >
 
                     <div class="progress-bottom">
 
-                        <div class="progress-track">
+                        <div
+                            class="progress-track"
+                            role="progressbar"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="${percentage}"
+                        >
 
                             <div
                                 class="progress-fill"
@@ -2857,7 +3625,11 @@ function renderStatus() {
 
                         </div>
 
-                        <strong>${percentage}%</strong>
+                        <strong>
+
+                            ${percentage}%
+
+                        </strong>
 
                     </div>
 
@@ -2889,7 +3661,7 @@ function renderStatus() {
 
 
 /* ========================================
-   17. 후보별 인원 및 일정 확정
+   23. 후보별 참석 인원 비교
 ======================================== */
 
 function getCandidates() {
@@ -2899,15 +3671,20 @@ function getCandidates() {
     const candidates = allSlots(m).map(slot => {
 
         const people = m.members.filter(member =>
+
             member.responded &&
+
             member.answers[slot.date]?.includes(
                 slot.time
             )
         );
 
         return {
+
             ...slot,
+
             people,
+
             count: people.length
         };
     });
@@ -2927,13 +3704,11 @@ function getCandidates() {
 function openCandidates() {
 
     state.sort = "date";
+
     state.expandedCandidate = null;
 
-    const candidates = getCandidates();
-
-    const recommended = [...candidates].sort(
-        (a, b) => b.count - a.count
-    )[0];
+    const recommended = [...getCandidates()]
+        .sort((a, b) => b.count - a.count)[0];
 
     state.selectedCandidate =
         recommended?.key || null;
@@ -2942,12 +3717,16 @@ function openCandidates() {
 }
 
 function changeSort(value) {
+
     state.sort = value;
+
     renderKeepScroll();
 }
 
 function selectCandidate(key) {
+
     state.selectedCandidate = key;
+
     renderKeepScroll();
 }
 
@@ -2967,9 +3746,8 @@ function renderCandidates() {
 
     const candidates = getCandidates();
 
-    const recommended = [...candidates].sort(
-        (a, b) => b.count - a.count
-    )[0];
+    const recommended = [...candidates]
+        .sort((a, b) => b.count - a.count)[0];
 
     const selected = candidates.find(
         item => item.key === state.selectedCandidate
@@ -2990,7 +3768,9 @@ function renderCandidates() {
             <div class="content status-content">
 
                 <h2 class="page-title">
+
                     ${esc(m.name)}
+
                 </h2>
 
                 <div class="progress-card">
@@ -2998,12 +3778,20 @@ function renderCandidates() {
                     <h3>언제 가장 많이 모일까요?</h3>
 
                     <p>
-                        ${responded}명이 응답했어요.
+
+                        ${
+                            responded === m.members.length
+
+                                ? `${responded}명 모두 응답했어요.`
+
+                                : `${responded}명이 응답했어요.`
+                        }
+
                     </p>
 
                     <img
                         class="progress-chick"
-                        src="./img/peep.png"
+                        src="./img/quset.webp"
                         alt=""
                     >
 
@@ -3058,34 +3846,31 @@ function renderCandidates() {
 
                                     <div class="candidate-main">
 
-                                        <button
-                                            class="candidate-select"
-                                            onclick="selectCandidate('${item.key}')"
-                                            ${item.count === 0 ? "disabled" : ""}
-                                        >
+                                        <label class="candidate-select">
 
                                             <input
                                                 type="radio"
+                                                name="candidate"
                                                 ${checked ? "checked" : ""}
                                                 ${item.count === 0 ? "disabled" : ""}
-                                                tabindex="-1"
-                                                style="pointer-events:none"
+                                                onchange="selectCandidate('${item.key}')"
                                             >
 
                                             ${shortDate(item.date)}
+
                                             ${item.time}
 
-                                            ${
-                                                recommended.key === item.key
-                                                    ? `
-                                                        <span class="badge green">
-                                                            추천
-                                                        </span>
-                                                    `
-                                                    : ""
-                                            }
+                                            ${recommended.key === item.key ? `
 
-                                        </button>
+                                                <span class="badge green">
+
+                                                    추천
+
+                                                </span>
+
+                                            ` : ""}
+
+                                        </label>
 
                                         <button
                                             class="candidate-count"
@@ -3103,26 +3888,25 @@ function renderCandidates() {
 
                                     </div>
 
-                                    ${
-                                        expanded
-                                            ? `
-                                                <div class="attendee-grid">
+                                    ${expanded ? `
 
-                                                    ${item.people.map(person => `
+                                        <div class="attendee-grid">
 
-                                                        <span>
-                                                            ${esc(person.name)}
-                                                        </span>
+                                            ${item.people.map(person => `
 
-                                                    `).join("")}
+                                                <span>
+                                                    ${esc(person.name)}
+                                                </span>
 
-                                                </div>
-                                            `
-                                            : ""
-                                    }
+                                            `).join("")}
+
+                                        </div>
+
+                                    ` : ""}
 
                                 </div>
                             `;
+
                         }).join("")}
 
                     </div>
@@ -3135,7 +3919,9 @@ function renderCandidates() {
                 selected
                     ? `${longDate(selected.date)} ${koreanTime(selected.time)}로 확정`
                     : "일정 확정하기",
+
                 "confirmSchedule()",
+
                 !selected || !selected.count
             )}
 
@@ -3154,15 +3940,20 @@ function confirmSchedule() {
     if (!selected || !selected.count) return;
 
     m.final = {
+
         date: selected.date,
+
         time: selected.time,
+
         attendees: selected.people.map(
             person => person.id
         )
     };
 
     m.people = selected.people.map(person => ({
+
         id: person.id,
+
         name: person.name
     }));
 
@@ -3171,7 +3962,8 @@ function confirmSchedule() {
 
 
 /* ========================================
-   18. 모임 현황 및 일정 공유
+   24. 확정된 모임 현황
+   확정된 일정 확인 버튼 제거
 ======================================== */
 
 function renderConfirmed() {
@@ -3196,7 +3988,7 @@ function renderConfirmed() {
 
                 <img
                     class="ticket-chick"
-                    src="./img/peep.png"
+                    src="./img/100_per.webp"
                     alt=""
                 >
 
@@ -3205,21 +3997,26 @@ function renderConfirmed() {
                     <div class="ticket-top">
 
                         <span class="badge">
+
                             일정 확정
+
                         </span>
 
-                        <h2>
-                            ${esc(m.name)}
-                        </h2>
+                        <h2>${esc(m.name)}</h2>
 
                         <h3>
+
                             ${longDate(m.final.date)}
+
                             ${koreanTime(m.final.time)}
+
                         </h3>
 
                         <p>
+
                             총무 ${esc(m.members[0].name)}
                             · 참석 ${attendees.length}명
+
                         </p>
 
                     </div>
@@ -3228,12 +4025,12 @@ function renderConfirmed() {
 
                         <div class="row">
 
-                            <h3>
-                                확정 참석자
-                            </h3>
+                            <h3>확정 참석자</h3>
 
                             <strong class="receive">
+
                                 ${attendees.length}명
+
                             </strong>
 
                         </div>
@@ -3250,15 +4047,13 @@ function renderConfirmed() {
 
                                     ${esc(person.name)}
 
-                                    ${
-                                        person.id === 0
-                                            ? `
-                                                <span class="host-badge">
-                                                    총무
-                                                </span>
-                                            `
-                                            : ""
-                                    }
+                                    ${person.id === 0 ? `
+
+                                        <span class="host-badge">
+                                            총무
+                                        </span>
+
+                                    ` : ""}
 
                                 </div>
 
@@ -3274,24 +4069,24 @@ function renderConfirmed() {
 
             ${bottom(
                 "공유하기",
-                "openShareSheet('schedule')",
-                false,
-                button(
-                    "확정된 일정 확인",
-                    "openFinalCalendar()",
-                    "secondary"
-                )
+                "openShareSheet('schedule')"
             )}
 
         </main>
     `;
 }
 
+
+/* ========================================
+   25. 공유 바텀시트
+======================================== */
+
 function openShareSheet(type) {
 
     const schedule = type === "schedule";
 
     openSheet(`
+
         ${sheetHeader(
             schedule
                 ? "일정 확정 공유"
@@ -3306,19 +4101,21 @@ function openShareSheet(type) {
             >
 
                 <span class="share-icon">
+
                     ${icon("link", 27)}
+
                 </span>
 
-                <strong>
-                    링크로 공유
-                </strong>
+                <strong>링크로 공유</strong>
 
                 <p>
+
                     ${
                         schedule
                             ? "확정된 일정 링크 보내기"
-                            : "정산 결과 링크 보내기"
+                            : "최신 내역 링크 보내기"
                     }
+
                 </p>
 
             </button>
@@ -3329,42 +4126,59 @@ function openShareSheet(type) {
             >
 
                 <span class="share-icon image">
+
                     ${icon("image", 27)}
+
                 </span>
 
-                <strong>
-                    이미지로 공유
-                </strong>
+                <strong>이미지로 공유</strong>
 
                 <p>
-                    ${
+
+                   ${
                         schedule
-                            ? "확정된 일정"
-                            : "정산 결과"
+                            ? "확정된 일정<br>한 장으로 보내기"
+                            : "결과를 한 장으로 보내기"
                     }
-                    <br>
-                    한 장으로 보내기
                 </p>
 
             </button>
 
         </div>
+
     `);
 }
 
-function shareByLink(type) {
+/* ========================================
+   링크로 공유
+======================================== */
+
+async function shareByLink(type) {
 
     const m = meeting();
+
+    // 정산 결과 링크 공유
+
+    if (type === "settlement") {
+
+        closeModal();
+
+        go("settlementImage");
+
+        await copySettlementPreviewLink();
+
+        return;
+
+    }
+
+    // 기존 일정 확정 링크 공유
 
     const data = {
         name: m.name,
         host: m.members[0].name,
         final: m.final,
         people: m.people,
-
-        expenses: type === "settlement"
-            ? m.expenses
-            : []
+        expenses: []
     };
 
     const link =
@@ -3375,72 +4189,182 @@ function shareByLink(type) {
     closeModal();
 
     copyText(link);
+
 }
 
+
+/* ========================================
+   이미지로 공유
+======================================== */
+
 async function shareImage(type) {
+
+    // 기존 확정 일정 이미지 공유 유지
+
+    if (type === "schedule") {
+
+        go("scheduleImage");
+
+        return;
+
+    }
+
+    // 정산 영수증 이미지만 공유
+
+    if (type === "settlement") {
+
+        closeModal();
+
+        go("receiptImage");
+
+        return;
+
+    }
+
+}
+
+
+/* 정산 링크 복사 */
+
+async function copySettlementPreviewLink() {
+
+    const m = meeting();
+
+    const data = {
+        name: m.name,
+        host: m.members[0].name,
+        final: m.final,
+        people: m.people,
+        expenses: m.expenses
+    };
+
+    const link =
+        location.href.split("#")[0] +
+        "#settlement=" +
+        encodeURIComponent(JSON.stringify(data));
+
+    const title = $("#settlementCopyTitle");
+
+    const guide = $("#settlementCopyGuide");
+
+    let copied = false;
+
+    try {
+
+        await navigator.clipboard.writeText(link);
+
+        copied = true;
+
+    } catch {
+
+        const input = document.createElement("textarea");
+
+        input.value = link;
+
+        input.style.position = "fixed";
+        input.style.left = "-9999px";
+
+        document.body.appendChild(input);
+
+        input.select();
+
+        try {
+
+            copied = document.execCommand("copy");
+
+        } catch {
+
+            copied = false;
+
+        }
+
+        input.remove();
+
+    }
+
+    if (copied) {
+
+    m.settled = true;
+
+    saveCurrentState();
+
+}
+
+    title.textContent = copied
+        ? "정산 링크를 복사했어요!"
+        : "정산 결과가 준비됐어요!";
+
+    guide.textContent = copied
+        ? "참석자에게 링크를 보내 주세요."
+        : "아래에서 정산 결과를 공유해 주세요.";
+
+}
+
+
+/* ========================================
+   기존 이미지 다운로드 함수 유지
+======================================== */
+
+async function downloadLegacyImage(type) {
+
+    // 확정 일정 이미지 미리보기로 이동
+
+    if (type === "schedule") {
+
+        go("scheduleImage");
+
+        return;
+    }
+
+    // 정산 결과 이미지 생성
 
     const m = meeting();
 
     const canvas = document.createElement("canvas");
 
-    const lines = [];
+    const result = calculateSettlement();
 
-    if (type === "schedule") {
+    const lines = [
 
-        lines.push(
-            `${longDate(m.final.date)} ${koreanTime(m.final.time)}`
-        );
+        `총 지출 ${money(result.total)}`
+    ];
 
-        lines.push(
-            `총무 ${m.members[0].name}`
-        );
+    result.transfers.forEach(item => {
 
         lines.push(
-            `참석 인원 ${m.final.attendees.length}명`
+
+            `${personName(item.from)} → ` +
+
+            `${personName(item.to)}  ` +
+
+            `${money(item.amount)}`
         );
+    });
 
-        m.members
-            .filter(person =>
-                m.final.attendees.includes(person.id)
-            )
-            .forEach(person => {
-                lines.push(`✓ ${person.name}`);
-            });
+    if (!result.transfers.length) {
 
-    } else {
-
-        const result = calculateSettlement();
-
-        lines.push(
-            `총 지출 ${money(result.total)}`
-        );
-
-        result.transfers.forEach(item => {
-
-            lines.push(
-                `${personName(item.from)} → ` +
-                `${personName(item.to)}  ` +
-                `${money(item.amount)}`
-            );
-        });
-
-        if (!result.transfers.length) {
-            lines.push("추가로 송금할 금액이 없어요.");
-        }
+        lines.push("추가로 송금할 금액이 없어요.");
     }
 
     canvas.width = 900;
+
     canvas.height = Math.max(
         850,
-        390 + lines.length * 65
+        420 + lines.length * 65
     );
 
     const ctx = canvas.getContext("2d");
 
-    ctx.fillStyle = "#fff8e3";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#FFF8E3";
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.fillStyle = "#FFFFFF";
 
     ctx.fillRect(
         45,
@@ -3451,34 +4375,21 @@ async function shareImage(type) {
 
     ctx.textAlign = "center";
 
-    ctx.fillStyle = "#ff933e";
+    ctx.fillStyle = "#FF933E";
+
     ctx.font = "bold 40px sans-serif";
 
-    ctx.fillText(
-        "옹기종기",
-        450,
-        130
-    );
+    ctx.fillText("옹기종기", 450, 130);
 
-    ctx.fillStyle = "#1b1814";
+    ctx.fillStyle = "#1B1814";
+
     ctx.font = "bold 44px sans-serif";
 
-    ctx.fillText(
-        m.name,
-        450,
-        215,
-        740
-    );
+    ctx.fillText(m.name, 450, 215, 740);
 
     ctx.font = "bold 32px sans-serif";
 
-    ctx.fillText(
-        type === "schedule"
-            ? "일정 확정"
-            : "정산 결과",
-        450,
-        285
-    );
+    ctx.fillText("정산 결과", 450, 285);
 
     ctx.font = "30px sans-serif";
 
@@ -3493,60 +4404,912 @@ async function shareImage(type) {
     });
 
     const blob = await new Promise(resolve => {
+
         canvas.toBlob(resolve, "image/png");
     });
 
     if (!blob) {
+
         toast("이미지 생성에 실패했어요.");
+
         return;
     }
 
-    const file = new File(
-        [blob],
-        "ongijongi.png",
-        { type: "image/png" }
-    );
-
     closeModal();
-
-    if (
-        navigator.canShare &&
-        navigator.canShare({ files: [file] })
-    ) {
-
-        try {
-
-            await navigator.share({
-                title: m.name,
-                files: [file]
-            });
-
-            return;
-
-        } catch (error) {
-
-            if (error.name === "AbortError") return;
-        }
-    }
 
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
 
     a.href = url;
-    a.download = "ongijongi.png";
+
+    a.download = "옹기종기_정산결과.png";
+
+    document.body.appendChild(a);
+
     a.click();
 
-    setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 1000);
+    a.remove();
 
-    toast("이미지를 저장했어요.");
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 30000);
+
+    toast("이미지 다운로드를 시작했어요.");
 }
 
 
 /* ========================================
-   19. 확정 일정 캘린더
+   27. 확정 일정 이미지 미리보기
+======================================== */
+
+function renderScheduleImage() {
+
+    const m = meeting();
+
+    if (!m || !m.final) {
+
+        go("home");
+
+        return;
+    }
+
+    app.innerHTML = `
+
+        <main class="screen schedule-image-screen">
+
+            ${header(
+                "확정 일정 이미지",
+                "go('confirmed')"
+            )}
+
+            <div class="content schedule-image-content">
+
+                <div class="schedule-image-preview">
+
+                    <div
+                        class="schedule-image-loading"
+                        id="scheduleImageLoading"
+                    >
+
+                        이미지를 만들고 있어요.
+
+                    </div>
+
+                    <canvas
+                        id="scheduleImageCanvas"
+                        width="1179"
+                        height="1980"
+                        aria-label="확정 일정 이미지"
+                    ></canvas>
+
+                </div>
+
+            </div>
+
+            <footer class="schedule-image-bottom">
+
+                <button
+                    class="btn schedule-save-btn"
+                    id="scheduleSaveButton"
+                    onclick="saveScheduleImage()"
+                    disabled
+                >
+
+                    ${icon("download", 19)}
+
+                    이미지 저장
+
+                </button>
+
+                <button
+                    class="btn schedule-share-btn"
+                    id="scheduleShareButton"
+                    onclick="simulateScheduleShare()"
+                    disabled
+                >
+
+                    ${icon("share", 19)}
+
+                    이미지 공유
+
+                </button>
+
+            </footer>
+
+        </main>
+
+    `;
+
+    createScheduleImage();
+}
+
+
+/* ========================================
+   28. 이미지 불러오기
+======================================== */
+
+function loadScheduleAsset(src) {
+
+    return new Promise((resolve, reject) => {
+
+        const image = new Image();
+
+        image.onload = () => {
+
+            resolve(image);
+        };
+
+        image.onerror = () => {
+
+            reject(
+                new Error(
+                    `이미지를 불러올 수 없습니다. ${src}`
+                )
+            );
+        };
+
+        image.src = src;
+    });
+}
+
+
+/* ========================================
+   29. 캔버스 둥근 사각형
+======================================== */
+
+function drawScheduleRoundRect(
+    ctx,
+    x,
+    y,
+    width,
+    height,
+    radius
+) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(x + radius, y);
+
+    ctx.lineTo(x + width - radius, y);
+
+    ctx.quadraticCurveTo(
+        x + width,
+        y,
+        x + width,
+        y + radius
+    );
+
+    ctx.lineTo(
+        x + width,
+        y + height - radius
+    );
+
+    ctx.quadraticCurveTo(
+        x + width,
+        y + height,
+        x + width - radius,
+        y + height
+    );
+
+    ctx.lineTo(
+        x + radius,
+        y + height
+    );
+
+    ctx.quadraticCurveTo(
+        x,
+        y + height,
+        x,
+        y + height - radius
+    );
+
+    ctx.lineTo(
+        x,
+        y + radius
+    );
+
+    ctx.quadraticCurveTo(
+        x,
+        y,
+        x + radius,
+        y
+    );
+
+    ctx.closePath();
+}
+
+
+/* ========================================
+   30. 이미지 텍스트 크기 조절
+======================================== */
+
+function drawScheduleText(
+    ctx,
+    text,
+    x,
+    y,
+    maxWidth,
+    fontSize,
+    fontWeight,
+    color
+) {
+
+    let size = fontSize;
+
+    const fontFamily =
+        '"Noto Sans KR", "Malgun Gothic", sans-serif';
+
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = color;
+
+    ctx.font =
+        `${fontWeight} ${size}px ${fontFamily}`;
+
+    while (
+        ctx.measureText(text).width > maxWidth &&
+        size > 28
+    ) {
+
+        size -= 2;
+
+        ctx.font =
+            `${fontWeight} ${size}px ${fontFamily}`;
+    }
+
+    ctx.fillText(
+        text,
+        x,
+        y,
+        maxWidth
+    );
+}
+
+
+/* ========================================
+   31. 참석자 이름 줄바꿈
+======================================== */
+
+function getScheduleNameLines(
+    ctx,
+    names,
+    maxWidth
+) {
+
+    const lines = [];
+
+    let currentLine = "";
+
+    names.forEach(name => {
+
+        const nextLine = currentLine
+
+            ? `${currentLine}, ${name}`
+
+            : name;
+
+        if (
+            ctx.measureText(nextLine).width > maxWidth &&
+            currentLine
+        ) {
+
+            lines.push(currentLine);
+
+            currentLine = name;
+
+        } else {
+
+            currentLine = nextLine;
+        }
+    });
+
+    if (currentLine) {
+
+        lines.push(currentLine);
+    }
+
+    return lines;
+}
+
+function scheduleImageTime(time) {
+
+    if (time === "아무 때나") {
+
+        return "아무 때나";
+    }
+
+    const [hour, minute] = time
+        .split(":")
+        .map(Number);
+
+    const period = hour >= 12
+        ? "오후"
+        : "오전";
+
+    const displayHour = hour % 12 || 12;
+
+    return `${period} ${displayHour}:${pad(minute)}`;
+}
+
+
+/* ========================================
+   32. 확정 일정 이미지 생성
+======================================== */
+
+async function createScheduleImage() {
+
+    const m = meeting();
+
+    const canvas = document.getElementById(
+        "scheduleImageCanvas"
+    );
+
+    if (!canvas || !m || !m.final) return;
+
+    const ctx = canvas.getContext("2d");
+
+    try {
+
+        if (document.fonts) {
+
+            await Promise.all([
+
+                document.fonts.load(
+                    '400 46px "Noto Sans KR"',
+                    "참여 인원"
+                ),
+
+                document.fonts.load(
+                    '700 70px "Noto Sans KR"',
+                    "옹기종기"
+                ),
+
+                document.fonts.load(
+                    '800 370px "Noto Sans KR"',
+                    "23"
+                )
+
+            ]).catch(() => {});
+        }
+
+        const [
+            chickImage,
+            logoImage
+        ] = await Promise.all([
+
+            loadScheduleAsset("./img/light.png"),
+
+            loadScheduleAsset("./img/logo.fin.png")
+        ]);
+
+        if (!canvas.isConnected) return;
+
+        const date = parseDate(m.final.date);
+
+        const year = date.getFullYear();
+
+        const month = date.getMonth() + 1;
+
+        const day = date.getDate();
+
+        const weekday = weekdays[date.getDay()];
+
+        const time = scheduleImageTime(
+            m.final.time
+        );
+
+        const attendees = m.members.filter(
+            person => m.final.attendees.includes(
+                person.id
+            )
+        );
+
+        const names = attendees.map(
+            person => person.name
+        );
+
+        ctx.font =
+            '400 46px "Noto Sans KR", sans-serif';
+
+        const nameLines = getScheduleNameLines(
+            ctx,
+            names,
+            990
+        );
+
+        canvas.width = 1179;
+
+        canvas.height =
+            1980 +
+            Math.max(0, nameLines.length - 1) * 70;
+
+        const width = canvas.width;
+
+        const height = canvas.height;
+
+        const centerX = width / 2;
+
+        ctx.imageSmoothingEnabled = true;
+
+        ctx.imageSmoothingQuality = "high";
+
+
+        // 전체 흰색 배경
+
+        ctx.fillStyle = "#FFFFFF";
+
+        ctx.fillRect(
+            0,
+            0,
+            width,
+            height
+        );
+
+
+        // 모임 이름
+
+        drawScheduleText(
+            ctx,
+            m.name,
+            centerX,
+            108,
+            1060,
+            72,
+            800,
+            "#211708"
+        );
+
+
+        // 달력 카드
+
+        const cardX = 80;
+
+        const cardY = 583;
+
+        const cardWidth = 1019;
+
+        const cardHeight = 912;
+
+        const cardRadius = 86;
+
+        drawScheduleRoundRect(
+            ctx,
+            cardX,
+            cardY,
+            cardWidth,
+            cardHeight,
+            cardRadius
+        );
+
+        ctx.fillStyle = "#FFFFFF";
+
+        ctx.fill();
+
+
+        // 노란색 년월 영역
+
+        ctx.save();
+
+        drawScheduleRoundRect(
+            ctx,
+            cardX,
+            cardY,
+            cardWidth,
+            cardHeight,
+            cardRadius
+        );
+
+        ctx.clip();
+
+        ctx.fillStyle = "#FFEFBF";
+
+        ctx.fillRect(
+            cardX,
+            cardY,
+            cardWidth,
+            233
+        );
+
+        ctx.restore();
+
+
+        // 달력 테두리
+
+        drawScheduleRoundRect(
+            ctx,
+            cardX,
+            cardY,
+            cardWidth,
+            cardHeight,
+            cardRadius
+        );
+
+        ctx.strokeStyle = "#EEDDA8";
+
+        ctx.lineWidth = 3;
+
+        ctx.stroke();
+
+
+        // 병아리 캐릭터
+
+        ctx.drawImage(
+
+            chickImage,
+
+            chickImage.naturalWidth * 0.0884,
+
+            chickImage.naturalHeight * 0.0844,
+
+            chickImage.naturalWidth * 0.8263,
+
+            chickImage.naturalHeight * 0.8716,
+
+            45,
+            210,
+            1089,
+            435
+        );
+
+
+        // 연도 및 월
+
+        drawScheduleText(
+            ctx,
+
+            `${year}년 ${month}월`,
+
+            centerX,
+
+            720,
+
+            860,
+
+            82,
+
+            700,
+
+            "#211708"
+        );
+
+
+        // 큰 날짜
+
+        drawScheduleText(
+            ctx,
+
+            String(day),
+
+            centerX,
+
+            1015,
+
+            840,
+
+            370,
+
+            800,
+
+            "#211708"
+        );
+
+
+        // 요일 배지
+
+        const badgeWidth = 214;
+
+        const badgeHeight = 104;
+
+        const badgeX =
+            centerX - badgeWidth / 2;
+
+        const badgeY = 1278;
+
+        drawScheduleRoundRect(
+
+            ctx,
+
+            badgeX,
+
+            badgeY,
+
+            badgeWidth,
+
+            badgeHeight,
+
+            52
+        );
+
+        ctx.fillStyle = "#FFF8E3";
+
+        ctx.fill();
+
+        drawScheduleText(
+            ctx,
+
+            `${weekday}요일`,
+
+            centerX,
+
+            badgeY + badgeHeight / 2,
+
+            185,
+
+            43,
+
+            500,
+
+            "#211708"
+        );
+
+
+        // 옹기종기 로고
+
+        ctx.drawImage(
+
+            logoImage,
+
+            logoImage.naturalWidth * 0.296875,
+
+            logoImage.naturalHeight * 0.19140625,
+
+            logoImage.naturalWidth * 0.40495,
+
+            logoImage.naturalHeight * 0.61328,
+
+            857,
+            1279,
+            134,
+            135
+        );
+
+
+        // 확정 날짜 및 시간
+
+        const fullDateText =
+            `${year}년 ` +
+            `${month}월 ` +
+            `${day}일 ` +
+            `(${weekday}) · ${time}`;
+
+        drawScheduleText(
+            ctx,
+
+            fullDateText,
+
+            centerX,
+
+            1638,
+
+            1060,
+
+            52,
+
+            700,
+
+            "#211708"
+        );
+
+
+        // 구분선
+
+        ctx.beginPath();
+
+        ctx.moveTo(174, 1715);
+
+        ctx.lineTo(1005, 1715);
+
+        ctx.strokeStyle = "#EDE7D9";
+
+        ctx.lineWidth = 3;
+
+        ctx.stroke();
+
+
+        // 참여 인원
+
+        drawScheduleText(
+            ctx,
+
+            `참여 인원 ${attendees.length}명`,
+
+            centerX,
+
+            1770,
+
+            980,
+
+            43,
+
+            700,
+
+            "#211708"
+        );
+
+
+        // 참석자 이름
+
+        nameLines.forEach((line, index) => {
+
+            drawScheduleText(
+                ctx,
+
+                line,
+
+                centerX,
+
+                1844 + index * 70,
+
+                990,
+
+                46,
+
+                400,
+
+                "#746F69"
+            );
+        });
+
+
+        // 이미지 생성 완료
+
+        const loading = document.getElementById(
+            "scheduleImageLoading"
+        );
+
+        if (loading) {
+
+            loading.remove();
+        }
+
+        const saveButton = document.getElementById(
+            "scheduleSaveButton"
+        );
+
+        const shareButton = document.getElementById(
+            "scheduleShareButton"
+        );
+
+        if (saveButton) {
+
+            saveButton.disabled = false;
+        }
+
+        if (shareButton) {
+
+            shareButton.disabled = false;
+        }
+
+    } catch (error) {
+
+        console.error(
+            "확정 일정 이미지 생성 오류",
+            error
+        );
+
+        const loading = document.getElementById(
+            "scheduleImageLoading"
+        );
+
+        if (loading && canvas.isConnected) {
+
+            loading.textContent =
+                "이미지를 불러오지 못했어요.";
+
+            toast(
+                "light.png와 logo.fin.png 경로를 확인해 주세요."
+            );
+        }
+    }
+}
+
+
+/* ========================================
+   33. 확정 일정 이미지 저장
+======================================== */
+
+function saveScheduleImage() {
+
+    const canvas = document.getElementById(
+        "scheduleImageCanvas"
+    );
+
+    const m = meeting();
+
+    if (!canvas || !m?.final) return;
+
+    const safeName = m.name.replace(
+        /[\\/:*?"<>|]/g,
+        "_"
+    );
+
+    try {
+
+        canvas.toBlob(blob => {
+
+            if (!blob) {
+
+                toast("이미지를 저장하지 못했어요.");
+
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                `옹기종기_${safeName}_확정일정.png`;
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            setTimeout(() => {
+
+                URL.revokeObjectURL(url);
+
+            }, 30000);
+
+            toast("이미지 다운로드를 시작했어요.");
+
+        }, "image/png");
+
+    } catch (error) {
+
+        console.error(
+            "이미지 저장 실패",
+            error
+        );
+
+        toast("이미지 저장에 실패했어요. 로컬 서버에서 실행해 주세요.");
+    }
+}
+
+
+/* ========================================
+   34. 이미지 공유 시연
+======================================== */
+
+function simulateScheduleShare() {
+
+    const shareButton = document.getElementById(
+        "scheduleShareButton"
+    );
+
+    if (!shareButton || shareButton.disabled) return;
+
+    const originalHTML = shareButton.innerHTML;
+
+    shareButton.disabled = true;
+
+    shareButton.textContent = "공유 중...";
+
+    setTimeout(() => {
+
+        if (!shareButton.isConnected) return;
+
+        shareButton.innerHTML = originalHTML;
+
+        shareButton.disabled = false;
+
+        toast("이미지를 공유했어요.");
+
+    }, 800);
+}
+
+
+/* ========================================
+   35. 확정 일정 캘린더
 ======================================== */
 
 function openFinalCalendar() {
@@ -3556,6 +5319,7 @@ function openFinalCalendar() {
     );
 
     state.calendarYear = date.getFullYear();
+
     state.calendarMonth = date.getMonth();
 
     go("finalCalendar");
@@ -3576,11 +5340,15 @@ function renderFinalCalendar() {
             <div class="content">
 
                 <h2 class="page-title">
+
                     ${esc(m.name)}
+
                 </h2>
 
                 <p class="sub">
+
                     모두의 일정이 확정되었어요.
+
                 </p>
 
                 <div class="final-calendar">
@@ -3592,17 +5360,24 @@ function renderFinalCalendar() {
                 <div class="final-info">
 
                     <span class="badge green">
+
                         일정 확정
+
                     </span>
 
                     <h3>
+
                         ${longDate(m.final.date)}
+
                         ${koreanTime(m.final.time)}
+
                     </h3>
 
                     <p class="sub">
+
                         총무 ${esc(m.members[0].name)}
                         · 참석 ${m.final.attendees.length}명
+
                     </p>
 
                 </div>
@@ -3620,7 +5395,7 @@ function renderFinalCalendar() {
 
 
 /* ========================================
-   20. 모임별 지출 내역
+   36. 차수별 지출 내역
 ======================================== */
 
 function personName(id) {
@@ -3644,6 +5419,60 @@ function renderExpenses() {
 
     const m = meeting();
 
+    // 등록된 지출이 없는 경우
+    if (m.expenses.length === 0) {
+
+        app.innerHTML = `
+            <main class="screen expense-empty-screen">
+
+                ${header(
+                    "지출 내역",
+                    "go('home')"
+                )}
+
+                <div class="content expense-empty-content">
+
+                    <h2 class="page-title">
+                        ${esc(m.name)}
+                    </h2>
+
+                    <div class="expense-empty-message">
+
+                        <h3>
+                            아직 등록한 지출이 없어요.
+                        </h3>
+
+                        <p>
+                            1차 지출부터 기록해 주세요.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <footer class="bottom expense-empty-bottom">
+
+                    ${button(
+                        "＋ 차수 추가",
+                        "startExpense()",
+                        "secondary"
+                    )}
+
+                    ${button(
+                        "정산 결과 보기",
+                        "go('results')",
+                        "primary",
+                        true
+                    )}
+
+                </footer>
+
+            </main>
+        `;
+
+        return;
+    }
+
     app.innerHTML = `
         <main class="screen">
 
@@ -3655,12 +5484,16 @@ function renderExpenses() {
             <div class="content">
 
                 <h2 class="page-title">
+
                     ${esc(m.name)}
+
                 </h2>
 
                 <p class="sub">
+
                     ${longDate(m.final.date)}
                     · 참여 ${m.people.length}명
+
                 </p>
 
                 <div class="expense-total">
@@ -3670,8 +5503,10 @@ function renderExpenses() {
                     <h2>${money(expenseTotal())}</h2>
 
                     <p>
+
                         총 ${m.expenses.length}차
                         · ${m.people.length}명
+
                     </p>
 
                 </div>
@@ -3681,133 +5516,171 @@ function renderExpenses() {
                     <div class="row">
 
                         <h3 class="section-title">
+
                             차수별 지출 내역
+
                         </h3>
 
-                        <button
-                            class="small-btn"
-                            onclick="startExpense()"
-                        >
-                            ${icon("plus", 15)}
-                            차수 추가
-                        </button>
+        
 
                     </div>
 
-                    ${
-                        m.expenses.length === 0
-                            ? `
-                                <div class="empty-expense">
+                    ${m.expenses.length === 0 ? `
 
-                                    <img
-                                        src="./img/peep.png"
-                                        alt=""
-                                    >
+                        <div class="empty-expense">
 
-                                    <h3>
-                                        아직 지출 내역이 없어요
-                                    </h3>
+                            <img
+                                src="./img/peep.png"
+                                alt=""
+                            >
 
-                                    <p class="sub">
-                                        차수를 추가하고 지출 금액을 입력해 주세요.
-                                    </p>
+                            <h3>
 
-                                </div>
-                            `
-                            : `
-                                <div class="expense-list">
+                                아직 지출 내역이 없어요
 
-                                    ${m.expenses.map((expense, index) => `
+                            </h3>
 
-                                        <article class="expense-card">
+                            <p class="sub">
 
-                                            <div class="row">
+                                차수를 추가하고 지출 금액을 입력해 주세요.
 
-                                                <h3>
-                                                    ${index + 1}차
-                                                    ${esc(expense.name)}
-                                                </h3>
+                            </p>
 
-                                                <span class="badge">
-                                                    ${expense.participants.length}명
-                                                </span>
+                        </div>
 
-                                            </div>
+                    ` : `
 
-                                            <div class="expense-price">
-                                                ${money(expense.amount)}
-                                            </div>
+                        <div class="expense-list">
 
-                                            <div class="row">
+                            ${m.expenses.map((expense, index) => `
 
-                                                <span class="sub">
-                                                    결제자
-                                                </span>
+                                <article class="expense-card">
 
-                                                <strong>
-                                                    ${esc(personName(expense.payer))}
-                                                </strong>
+                                    <div class="row">
 
-                                            </div>
+                                        <h3>
 
-                                            <div class="row">
+                                            ${index + 1}차
+                                            ${esc(expense.name)}
 
-                                                <span class="sub">
-                                                    1인당
-                                                </span>
+                                        </h3>
 
-                                                <strong>
-                                                    약 ${money(
-                                                        Math.floor(
-                                                            expense.amount /
-                                                            expense.participants.length
-                                                        )
-                                                    )}
-                                                </strong>
+                                        <span class="badge">
 
-                                            </div>
+                                            ${expense.participants.length}명
 
-                                            <div class="expense-actions">
+                                        </span>
 
-                                                <button
-                                                    onclick="startExpense(${index})"
-                                                >
-                                                    수정하기
-                                                </button>
+                                    </div>
 
-                                                <button
-                                                    class="delete-btn"
-                                                    onclick="deleteExpense(${index})"
-                                                >
-                                                    삭제하기
-                                                </button>
+                                    <div class="expense-price">
 
-                                            </div>
+                                        ${money(expense.amount)}
 
-                                        </article>
+                                    </div>
 
-                                    `).join("")}
+                                   <div class="expense-detail-info">
 
-                                </div>
+    <!-- 결제자 및 부담 인원 -->
 
-                                <button
-                                    class="add-expense"
-                                    onclick="startExpense()"
-                                >
-                                    ＋ 차수 추가
-                                </button>
-                            `
-                    }
+    <div class="expense-payment-info">
+
+        <strong>
+            ${esc(personName(expense.payer))}
+        </strong>
+
+        결제 · ${expense.participants.length}명 부담
+
+    </div>
+
+    <!-- 비용을 나눌 사람 -->
+
+    <div class="expense-participant-info">
+
+        <span>
+            비용을 나눌 사람 ·
+        </span>
+
+        <strong>
+            ${expense.participants.map(id =>
+                esc(personName(id))
+            ).join(", ")}
+        </strong>
+
+    </div>
+
+    <!-- 1인당 부담액 -->
+
+    <div class="expense-individual-price">
+
+        <span>
+            1인당 부담액
+        </span>
+
+        <strong>
+            ${
+                expense.amount % expense.participants.length
+                    ? "약 "
+                    : ""
+            }
+            ${money(
+                Math.floor(
+                    expense.amount /
+                    expense.participants.length
+                )
+            )}
+        </strong>
+
+    </div>
+
+</div>
+
+                                    <div class="expense-actions">
+
+                                        <button
+                                            onclick="startExpense(${index})"
+                                        >
+                                            수정하기
+                                        </button>
+
+                                        <button
+                                            class="delete-btn"
+                                            onclick="deleteExpense(${index})"
+                                        >
+                                            삭제하기
+                                        </button>
+
+                                    </div>
+
+                                </article>
+
+                            `).join("")}
+
+                        </div>
+
+
+                    `}
 
                 </section>
 
             </div>
 
-            ${bottom(
-                "정산 결과 보기",
-                "go('results')",
-                !m.expenses.length
-            )}
+           <footer class="bottom expense-empty-bottom">
+
+    ${button(
+        "＋ 차수 추가",
+        "startExpense()",
+        "secondary"
+    )}
+
+    ${button(
+        "정산 결과 보기",
+        "go('results')",
+        "primary",
+        !m.expenses.length
+    )}
+
+</footer>
 
         </main>
     `;
@@ -3816,10 +5689,13 @@ function renderExpenses() {
 function deleteExpense(index) {
 
     openSheet(`
+
         ${sheetHeader("지출 내역 삭제")}
 
         <p class="sub">
+
             ${index + 1}차 지출 내역을 삭제할까요?
+
         </p>
 
         ${button(
@@ -3832,6 +5708,7 @@ function deleteExpense(index) {
             "closeModal()",
             "secondary"
         )}
+
     `);
 }
 
@@ -3840,9 +5717,11 @@ function confirmDeleteExpense(index) {
     const m = meeting();
 
     m.expenses.splice(index, 1);
+
     m.settled = false;
 
     closeModal();
+
     renderKeepScroll();
 
     toast("지출 내역을 삭제했어요.");
@@ -3850,14 +5729,24 @@ function confirmDeleteExpense(index) {
 
 
 /* ========================================
-   21. 차수별 지출 입력
+   37. 지출 내역 입력 및 수정
 ======================================== */
+
+/* ========================================
+   37. 차수별 지출 입력 바텀시트
+======================================== */
+
+let expensePeople = [];
 
 function startExpense(index = null) {
 
     const m = meeting();
 
     state.editingExpense = index;
+
+    expensePeople = m.people.map(person => ({
+        ...person
+    }));
 
     if (index !== null) {
 
@@ -3870,48 +5759,73 @@ function startExpense(index = null) {
         state.expenseDraft = {
             name: "",
             amount: 0,
-            payer: m.people[0].id,
-
-            participants: m.people.map(
-                person => person.id
-            )
+            payer: null,
+            participants: []
         };
+
     }
 
-    go("expenseForm");
+    renderExpenseForm();
 }
+
+
+/* ========================================
+   지출 입력 바텀시트
+======================================== */
 
 function renderExpenseForm() {
 
     const m = meeting();
+
     const d = state.expenseDraft;
+
+    if (!d) {
+        go("expenses");
+        return;
+    }
+
+    if (!expensePeople.length) {
+        expensePeople = m.people.map(p => ({ ...p }));
+    }
 
     const round = state.editingExpense === null
         ? m.expenses.length + 1
         : state.editingExpense + 1;
 
-    app.innerHTML = `
-        <main class="screen">
+    const isEdit = state.editingExpense !== null;
 
-            ${header(
-                "지출 내역 입력",
-                "go('expenses')"
+    openSheet(`
+
+        <div class="expense-sheet">
+
+            ${sheetHeader(
+                isEdit
+                    ? `${round}차 지출 수정`
+                    : `${round}차 지출 입력`
             )}
 
-            <div class="content">
+            <p class="expense-sheet-guide">
+                ${
+                    isEdit
+                    ? "등록한 지출 내역을 수정할 수 있어요."
+                    : `${round}차를 저장하면 ${round + 1}차를 추가할 수 있어요.`
+                }
+            </p>
 
-                <h2 class="page-title">
-                    ${round}차 지출을 입력해요
-                </h2>
+            <!-- 지출 이름 -->
 
-                <label class="field-label">
-                    차수 이름
+            <div class="expense-field">
+
+                <label for="expenseName">
+                    지출 이름
                 </label>
 
                 <input
-                    class="input"
+                    type="text"
+                    id="expenseName"
+                    class="expense-input"
                     maxlength="24"
-                    placeholder="예) 저녁 식사"
+                    placeholder="예. 저녁 식사"
                     value="${esc(d.name)}"
                     oninput="
                         state.expenseDraft.name = this.value;
@@ -3919,20 +5833,28 @@ function renderExpenseForm() {
                     "
                 >
 
-                <label class="field-label">
+            </div>
+
+            <!-- 결제 금액 -->
+
+            <div class="expense-field">
+
+                <label for="expenseAmount">
                     결제 금액
                 </label>
 
-                <div class="amount-wrap">
+                <div class="expense-amount-box">
 
                     <input
-                        class="input"
+                        type="text"
+                        id="expenseAmount"
+                        class="expense-input"
                         inputmode="numeric"
                         placeholder="0"
                         value="${
                             d.amount
-                                ? d.amount.toLocaleString("ko-KR")
-                                : ""
+                            ? d.amount.toLocaleString("ko-KR")
+                            : ""
                         }"
                         oninput="updateAmount(this)"
                     >
@@ -3941,91 +5863,304 @@ function renderExpenseForm() {
 
                 </div>
 
-                <label class="field-label">
-                    결제자
-                </label>
+            </div>
 
-                <select
-                    class="input"
-                    onchange="
-                        state.expenseDraft.payer = Number(this.value)
-                    "
-                >
 
-                    ${m.people.map(person => `
 
-                        <option
-                            value="${person.id}"
-                            ${d.payer === person.id ? "selected" : ""}
+            <!-- 결제자 -->
+
+                <div class="expense-field">
+
+                    <label for="expensePayer">
+                        결제자
+                    </label>
+
+                    <div class="payer-dropdown" id="payerDropdown">
+
+                        <button
+                            type="button"
+                            class="payer-trigger"
+                            id="expensePayer"
+                            onclick="togglePayerDropdown()"
+                            aria-expanded="false"
                         >
-                            ${esc(person.name)}
-                        </option>
 
-                    `).join("")}
+                            <span id="payerSelectedName">
+                                ${
+                                    esc(
+                                        expensePeople.find(
+                                            p => p.id === d.payer
+                                        )?.name || "이름 선택"
+                                    )
+                                }
+                            </span>
 
-                </select>
+                            <span class="payer-arrow">
+                                ${icon("down", 16)}
+                            </span>
 
-                <div class="row" style="margin-top:26px">
+                        </button>
 
-                    <h3 class="section-title">
-                        참여 인원
-                    </h3>
+                        <div
+                            class="payer-options"
+                            id="payerOptions"
+                            hidden
+                        >
+
+                            ${expensePayerOptions()}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <!-- 비용을 나눌 사람 -->
+
+            <section class="expense-members">
+
+                <div class="expense-members-header">
+
+                    <div class="expense-members-title">
+
+                        <strong>
+                            비용을 나눌 사람
+                        </strong>
+
+                        <span id="expenseMemberCount">
+                            0/${expensePeople.length}명
+                        </span>
+
+                    </div>
 
                     <button
-                        class="small-btn"
+                        type="button"
+                        id="expenseSelectAll"
                         onclick="toggleAllParticipants()"
                     >
-                        전체 선택 / 해제
+                        전체 선택
                     </button>
 
                 </div>
 
+                <p class="expense-members-guide">
+                    확정된 일정의 참석자
+                    ${m.people.length}명을 불러왔어요.
+                </p>
+
                 <div
-                    class="participant-list"
+                    class="expense-member-grid"
                     id="participantList"
                 ></div>
 
-                <div class="participant-add">
+                <!-- 인원 추가 -->
+
+                <button
+                    type="button"
+                    class="expense-add-person"
+                    onclick="toggleExpensePersonInput()"
+                >
+                    <span>＋</span>
+                    인원 추가
+                </button>
+
+                <div
+                    class="expense-extra-person"
+                    id="expenseExtraPerson"
+                    hidden
+                >
 
                     <input
-                        class="input"
+                        type="text"
+                        class="expense-input"
                         id="extraParticipant"
                         maxlength="10"
-                        placeholder="추가 참여자 이름"
+                        placeholder="이름을 입력해 주세요."
+                        onkeydown="
+                            if (
+                                event.key === 'Enter' &&
+                                !event.isComposing
+                            ) {
+                                addParticipant();
+                            }
+                        "
                     >
 
                     <button
-                        class="small-btn"
+                        type="button"
                         onclick="addParticipant()"
                     >
-                        ＋ 추가
+                        추가
                     </button>
 
                 </div>
 
-                <div
-                    class="split-preview"
-                    id="splitPreview"
-                ></div>
+            </section>
+
+            <!-- 1인당 부담액 -->
+
+            <div class="expense-share-preview">
+
+                <span>
+                    1인당 부담액
+                </span>
+
+                <strong id="splitPreview">
+                    —
+                </strong>
 
             </div>
 
-            ${bottom(
-                state.editingExpense === null
-                    ? "지출 내역 추가하기"
-                    : "수정 완료",
-                "saveExpense()",
+            <!-- 저장 버튼 -->
+
+            ${button(
+                isEdit ? "수정하기" : "저장하기",
+                "submitExpenseSheet()",
+                "primary",
                 true,
-                "",
                 "saveExpenseButton"
             )}
 
-        </main>
-    `;
+        </div>
+
+    `, true);
 
     updateParticipantList();
+
     updateExpensePreview();
 }
+
+
+/* ========================================
+   결제자 목록
+======================================== */
+
+/* ========================================
+   결제자 드롭다운
+======================================== */
+
+function expensePayerOptions() {
+
+    const d = state.expenseDraft;
+
+    return expensePeople.map(person => `
+
+        <button
+            type="button"
+            class="payer-option
+                ${d.payer === person.id ? "selected" : ""}"
+            onclick="selectExpensePayer(${person.id})"
+        >
+
+            ${esc(person.name)}
+
+        </button>
+
+    `).join("");
+}
+
+
+/* 드롭다운 열기 및 닫기 */
+
+function togglePayerDropdown() {
+
+    const dropdown = $("#payerDropdown");
+
+    const options = $("#payerOptions");
+
+    const trigger = $("#expensePayer");
+
+    const isOpen = options.hidden;
+
+    options.hidden = !isOpen;
+
+    dropdown.classList.toggle("open", isOpen);
+
+    trigger.setAttribute(
+        "aria-expanded",
+        String(isOpen)
+    );
+
+    if (isOpen) {
+
+        const selected = options.querySelector(".selected");
+
+        if (selected) {
+
+            selected.scrollIntoView({
+                block: "nearest"
+            });
+
+        }
+
+    }
+
+}
+
+
+/* 결제자 선택 */
+
+function selectExpensePayer(id) {
+
+    const person = expensePeople.find(
+        person => person.id === id
+    );
+
+    if (!person) return;
+
+    state.expenseDraft.payer = id;
+
+    $("#payerSelectedName").textContent = person.name;
+
+    $("#payerOptions").innerHTML =
+        expensePayerOptions();
+
+    closePayerDropdown();
+
+    updateExpensePreview();
+}
+
+
+/* 드롭다운 닫기 */
+
+function closePayerDropdown() {
+
+    const dropdown = $("#payerDropdown");
+
+    if (!dropdown) return;
+
+    $("#payerOptions").hidden = true;
+
+    dropdown.classList.remove("open");
+
+    $("#expensePayer").setAttribute(
+        "aria-expanded",
+        "false"
+    );
+
+}
+
+
+/* 다른 영역 클릭 시 드롭다운만 닫기 */
+
+document.addEventListener("click", event => {
+
+    const dropdown = $("#payerDropdown");
+
+    if (
+        dropdown &&
+        !dropdown.contains(event.target)
+    ) {
+
+        closePayerDropdown();
+
+    }
+
+});
+
+/* ========================================
+   결제 금액 자동 콤마
+======================================== */
 
 function updateAmount(input) {
 
@@ -4042,36 +6177,56 @@ function updateAmount(input) {
     updateExpensePreview();
 }
 
+
+/* ========================================
+   참여 인원 목록
+======================================== */
+
 function updateParticipantList() {
 
-    const m = meeting();
     const d = state.expenseDraft;
 
-    $("#participantList").innerHTML =
-        m.people.map(person => {
+    const count = d.participants.length;
 
-            const selected = d.participants.includes(
-                person.id
-            );
+    const total = expensePeople.length;
+
+    $("#participantList").innerHTML =
+        expensePeople.map(person => {
+
+            const selected =
+                d.participants.includes(person.id);
 
             return `
-                <label class="
-                    participant
-                    ${selected ? "selected" : ""}
-                ">
 
-                    <input
-                        type="checkbox"
-                        ${selected ? "checked" : ""}
-                        onchange="toggleParticipant(${person.id})"
-                    >
+                <button
+                    type="button"
+                    class="expense-person-chip
+                        ${selected ? "selected" : ""}"
+                    aria-pressed="${selected}"
+                    onclick="toggleParticipant(${person.id})"
+                >
 
                     ${esc(person.name)}
 
-                </label>
+                </button>
+
             `;
+
         }).join("");
+
+    $("#expenseMemberCount").textContent =
+        `${count}/${total}명`;
+
+    $("#expenseSelectAll").textContent =
+        count === total && total > 0
+            ? "전체 해제"
+            : "전체 선택";
 }
+
+
+/* ========================================
+   개인 선택 및 해제
+======================================== */
 
 function toggleParticipant(id) {
 
@@ -4086,107 +6241,191 @@ function toggleParticipant(id) {
     } else {
 
         d.participants.push(id);
+
     }
 
     updateParticipantList();
+
     updateExpensePreview();
 }
+
+
+/* ========================================
+   전체 선택 및 해제
+======================================== */
 
 function toggleAllParticipants() {
 
-    const m = meeting();
     const d = state.expenseDraft;
 
     d.participants =
-        d.participants.length === m.people.length
-            ? []
-            : m.people.map(person => person.id);
+        d.participants.length === expensePeople.length
+        ? []
+        : expensePeople.map(person => person.id);
 
     updateParticipantList();
+
     updateExpensePreview();
 }
 
-function addParticipant() {
 
-    const name = $("#extraParticipant").value.trim();
+/* ========================================
+   인원 추가 입력창
+======================================== */
 
-    if (!name) {
-        toast("이름을 입력해 주세요.");
-        return;
+function toggleExpensePersonInput() {
+
+    const box = $("#expenseExtraPerson");
+
+    box.hidden = !box.hidden;
+
+    if (!box.hidden) {
+
+        $("#extraParticipant").focus();
+
+        box.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
     }
+
+}
+
+
+/* ========================================
+   인원 추가
+======================================== */
+
+function addParticipant() {
 
     const m = meeting();
 
-    if (m.people.some(person => person.name === name)) {
+    const input = $("#extraParticipant");
+
+    const name = input.value.trim();
+
+    if (!name) {
+
+        toast("이름을 입력해 주세요.");
+        return;
+
+    }
+
+    if (
+        expensePeople.some(person =>
+            person.name === name
+        )
+    ) {
+
         toast("이미 추가된 참여자예요.");
         return;
+
     }
 
     const id = Math.max(
+        0,
         ...m.members.map(person => person.id),
-        ...m.people.map(person => person.id)
+        ...expensePeople.map(person => person.id)
     ) + 1;
 
-    m.people.push({
+    expensePeople.push({
         id,
         name
     });
 
     state.expenseDraft.participants.push(id);
 
-    renderKeepScroll();
+    input.value = "";
+
+    $("#expenseExtraPerson").hidden = true;
+
+    $("#payerOptions").innerHTML =
+    expensePayerOptions();
+
+    updateParticipantList();
+
+    updateExpensePreview();
 
     toast("참여자를 추가했어요.");
 }
 
+
+/* ========================================
+   1인당 부담액 실시간 계산
+======================================== */
+
 function updateExpensePreview() {
 
     const d = state.expenseDraft;
+
     const count = d.participants.length;
 
-    const amount = count
-        ? Math.floor(d.amount / count)
-        : 0;
+    const amount = d.amount;
 
-    const remainder = count
-        ? d.amount % count
-        : 0;
+    const preview = $("#splitPreview");
 
-    $("#splitPreview").innerHTML = `
-        <div class="row">
+    if (amount > 0 && count > 0) {
 
-            <strong>
-                1인당 예상 금액
-            </strong>
+        const share = Math.floor(amount / count);
 
-            <strong>
-                ${money(amount)}
-            </strong>
+        const remainder = amount % count;
 
-        </div>
+        preview.textContent = remainder
+            ? `${money(share)} ~ ${money(share + 1)}`
+            : money(share);
 
-        <p
-            class="sub"
-            style="margin-top:8px"
-        >
-            ${
-                remainder
-                    ? `${count}명 중 ${remainder}명에게 1원씩 추가 배분해요.`
-                    : `${count}명이 동일하게 나누어요.`
-            }
-        </p>
-    `;
+    } else {
+
+        preview.textContent = "—";
+
+    }
 
     $("#saveExpenseButton").disabled = !(
+
         d.name.trim() &&
-        d.amount > 0 &&
+        amount > 0 &&
+        d.payer !== null &&
+        d.payer !== undefined &&
         count > 0
+
     );
+}
+
+
+/* ========================================
+   바텀시트 저장
+======================================== */
+
+function submitExpenseSheet() {
+
+    const m = meeting();
+
+    const d = state.expenseDraft;
+
+    if (
+        !d.name.trim() ||
+        d.amount <= 0 ||
+        d.payer == null ||
+        !d.participants.length
+    ) {
+
+        toast("입력 항목을 확인해 주세요.");
+        return;
+
+    }
+
+    m.people = expensePeople.map(person => ({
+        ...person
+    }));
+
+    saveExpense();
 }
 
 function saveExpense() {
 
     const m = meeting();
+
     const d = state.expenseDraft;
 
     if (
@@ -4194,13 +6433,18 @@ function saveExpense() {
         d.amount <= 0 ||
         !d.participants.length
     ) {
+
         toast("입력 항목을 확인해 주세요.");
+
         return;
     }
 
     const expense = {
+
         ...d,
+
         name: d.name.trim(),
+
         participants: [...d.participants]
     };
 
@@ -4220,11 +6464,7 @@ function saveExpense() {
 
 
 /* ========================================
-   22. 정산 계산
-
-   차수별 1/N 계산
-   나머지 금액 자동 배분
-   서로 주고받을 금액 상계
+   38. 정산 계산
 ======================================== */
 
 function calculateSettlement() {
@@ -4236,11 +6476,17 @@ function calculateSettlement() {
     m.people.forEach(person => {
 
         summary[person.id] = {
+
             id: person.id,
+
             name: person.name,
+
             paid: 0,
+
             share: 0,
+
             balance: 0,
+
             details: []
         };
     });
@@ -4253,8 +6499,7 @@ function calculateSettlement() {
 
         total += expense.amount;
 
-        summary[expense.payer].paid +=
-            expense.amount;
+        summary[expense.payer].paid += expense.amount;
 
         const count = expense.participants.length;
 
@@ -4262,8 +6507,7 @@ function calculateSettlement() {
             expense.amount / count
         );
 
-        const remainder =
-            expense.amount % count;
+        const remainder = expense.amount % count;
 
         expense.participants.forEach((id, i) => {
 
@@ -4273,9 +6517,13 @@ function calculateSettlement() {
             summary[id].share += amount;
 
             summary[id].details.push({
+
                 round: index + 1,
+
                 name: expense.name,
+
                 payer: expense.payer,
+
                 amount
             });
 
@@ -4296,6 +6544,7 @@ function calculateSettlement() {
     });
 
     const transfers = [];
+
     const processed = new Set();
 
     for (const key of Object.keys(debts)) {
@@ -4305,8 +6554,11 @@ function calculateSettlement() {
             .map(Number);
 
         const pair = [
+
             Math.min(from, to),
+
             Math.max(from, to)
+
         ].join(":");
 
         if (processed.has(pair)) continue;
@@ -4322,31 +6574,40 @@ function calculateSettlement() {
         if (difference > 0) {
 
             transfers.push({
+
                 from,
+
                 to,
+
                 amount: difference
             });
 
         } else if (difference < 0) {
 
             transfers.push({
+
                 from: to,
+
                 to: from,
+
                 amount: Math.abs(difference)
             });
         }
     }
 
     return {
+
         total,
+
         summary,
+
         transfers
     };
 }
 
 
 /* ========================================
-   23. 전체 정산 결과
+   39. 전체 정산 결과
 ======================================== */
 
 function toggleResult(id) {
@@ -4362,15 +6623,21 @@ function toggleResult(id) {
 function balanceText(balance) {
 
     if (balance > 0) {
+
         return `받을 금액 ${money(balance)}`;
     }
 
     if (balance < 0) {
+
         return `보낼 금액 ${money(Math.abs(balance))}`;
     }
 
     return "정산 금액 없음";
 }
+
+/* ========================================
+   39. 정산 결과 화면
+======================================== */
 
 function renderResults() {
 
@@ -4379,175 +6646,437 @@ function renderResults() {
     const result = calculateSettlement();
 
     app.innerHTML = `
-        <main class="screen">
+
+        <main class="screen settlement-result-screen">
 
             ${header(
                 "정산 결과",
-                "go('expenses')"
+                m.settled ? "go('home')" : "go('expenses')"
             )}
 
-            <div class="content">
+            <div class="content settlement-result-content">
+
+                <!-- 모임 이름 -->
 
                 <h2 class="page-title">
                     ${esc(m.name)}
                 </h2>
 
-                <p class="sub">
-                    차수별 지출을 한 번에 정산했어요.
-                </p>
+                <!-- 정산 결과 / 총무 -->
 
-                <div class="result-total">
+                <div class="settlement-result-heading">
 
-                    <p class="sub">
-                        총 지출 금액
-                    </p>
+                    <span>
+                        정산 결과
+                    </span>
 
-                    <h2>
-                        ${money(result.total)}
-                    </h2>
-
-                    <p class="sub">
-                        총 ${m.expenses.length}차
-                        · ${m.people.length}명 참여
-                    </p>
+                    <span class="settlement-host-badge">
+                        총무
+                    </span>
 
                 </div>
 
-                <div
-                    class="row"
-                    style="margin-bottom:13px"
-                >
+                <!-- 개인별 정산 결과 -->
 
-                    <h3 class="section-title">
-                        개인별 정산 금액
-                    </h3>
+                <div class="settlement-person-list">
 
-                    <button
-                        class="small-btn"
-                        onclick="openAllExpenses()"
-                    >
-                        전체 내역
-                    </button>
+                    ${m.people.map(person => {
 
-                </div>
+                        const expanded =
+                            state.expandedResult === person.id;
 
-                ${m.people.map(person => {
+                        return `
 
-                    const info = result.summary[person.id];
-
-                    const expanded =
-                        state.expandedResult === person.id;
-
-                    return `
-                        <section class="result-person">
-
-                            <button
-                                class="result-person-header"
-                                onclick="toggleResult(${person.id})"
+                            <section
+                                class="settlement-person-card
+                                ${expanded ? "expanded" : ""}"
                             >
 
-                                <strong>
-                                    ${esc(person.name)}
-                                </strong>
+                                <button
+                                    type="button"
+                                    class="settlement-person-header"
+                                    onclick="toggleResult(${person.id})"
+                                    aria-expanded="${expanded}"
+                                >
 
-                                <div class="row">
+                                    <strong>
+                                        ${esc(person.name)}
+                                    </strong>
 
-                                    <span
-                                        class="${
-                                            info.balance > 0
-                                                ? "receive"
-                                                : info.balance < 0
-                                                    ? "send"
-                                                    : "sub"
-                                        }"
-                                        style="font-size:13px"
-                                    >
-                                        ${balanceText(info.balance)}
+                                    <span class="settlement-arrow">
+
+                                        ${icon(
+                                            expanded ? "up" : "down",
+                                            16
+                                        )}
+
                                     </span>
 
-                                    ${icon(
-                                        expanded ? "up" : "down",
-                                        17
-                                    )}
+                                </button>
 
-                                </div>
-
-                            </button>
-
-                            ${
-                                expanded
-                                    ? `
-                                        <div class="result-detail">
-
-                                            <div class="row">
-
-                                                <span>
-                                                    결제한 금액
-                                                </span>
-
-                                                <strong>
-                                                    ${money(info.paid)}
-                                                </strong>
-
-                                            </div>
-
-                                            <div class="row">
-
-                                                <span>
-                                                    실제 분담 금액
-                                                </span>
-
-                                                <strong>
-                                                    ${money(info.share)}
-                                                </strong>
-
-                                            </div>
-
-                                            ${button(
-                                                "개인 정산 결과 보기",
-                                                `openPersonal(${person.id})`,
-                                                "secondary"
-                                            )}
-
-                                        </div>
-                                    `
+                                ${
+                                    expanded
+                                    ? renderSettlementDetail(
+                                        person,
+                                        result
+                                    )
                                     : ""
-                            }
+                                }
 
-                        </section>
-                    `;
-                }).join("")}
+                            </section>
 
-                <section class="section">
+                        `;
 
-                    <h3 class="section-title">
-                        송금 내역
-                    </h3>
+                    }).join("")}
 
-                    ${transferHTML(result.transfers)}
-
-                </section>
+                </div>
 
             </div>
 
-            ${bottom(
-                "정산 결과 공유하기",
-                "finishSettlement()"
-            )}
+            <!-- 하단 고정 버튼 -->
+
+            <footer class="bottom settlement-result-bottom">
+
+                ${button(
+                    "전체 정산 내역",
+                    "finishSettlement()",
+                    "secondary"
+                )}
+
+                ${button(
+                    "공유하기",
+                    "openSettlementShareOptions()",
+                    "primary"
+                )}
+
+            </footer>
 
         </main>
+
+    `;
+}
+
+
+/* ========================================
+   개인별 정산 상세 내역
+======================================== */
+
+function renderSettlementDetail(person, result) {
+
+    const id = person.id;
+
+    const sendMap = new Map();
+
+    const receiveMap = new Map();
+
+    /*
+       상계 전 금액 계산
+
+       기존 정산 계산 결과의 details를 활용하여
+       차수별 부담액과 나머지 금액 배분을 유지
+    */
+
+    Object.values(result.summary).forEach(member => {
+
+        member.details.forEach(detail => {
+
+            if (member.id === detail.payer) return;
+
+            if (detail.amount <= 0) return;
+
+            // 내가 보내야 하는 금액
+
+            if (member.id === id) {
+
+                sendMap.set(
+                    detail.payer,
+                    (sendMap.get(detail.payer) || 0)
+                    + detail.amount
+                );
+
+            }
+
+            // 내가 받아야 하는 금액
+
+            if (detail.payer === id) {
+
+                receiveMap.set(
+                    member.id,
+                    (receiveMap.get(member.id) || 0)
+                    + detail.amount
+                );
+
+            }
+
+        });
+
+    });
+
+
+    // 상계 전 보낼 금액
+
+    const sendList = [...sendMap.entries()];
+
+
+    // 상계 전 받을 금액
+
+    const receiveList = [...receiveMap.entries()];
+
+
+    // 상계 후 최종 보낼 금액
+
+    const finalSend = result.transfers.filter(
+        transfer => transfer.from === id
+    );
+
+
+    // 상계 후 최종 받을 금액
+
+    const finalReceive = result.transfers.filter(
+        transfer => transfer.to === id
+    );
+
+
+    // 서로 주고받는 금액이 있는 경우 상계 차액 계산
+
+    const offsetList = [];
+
+    sendMap.forEach((sendAmount, otherId) => {
+
+        if (!receiveMap.has(otherId)) return;
+
+        const receiveAmount = receiveMap.get(otherId);
+
+        const difference = sendAmount - receiveAmount;
+
+        const otherName = personName(otherId);
+
+        if (difference > 0) {
+
+            offsetList.push(
+                `${esc(person.name)} → ${esc(otherName)} ${money(difference)}`
+            );
+
+        } else if (difference < 0) {
+
+            offsetList.push(
+                `${esc(otherName)} → ${esc(person.name)} ${money(Math.abs(difference))}`
+            );
+
+        } else {
+
+            offsetList.push(
+                `${esc(otherName)}님과 상계 완료 · 0원`
+            );
+
+        }
+
+    });
+
+
+    return `
+
+        <div class="settlement-detail">
+
+            <!-- 상계 전 내역 -->
+
+            <div class="settlement-before">
+
+                <p class="settlement-before-title">
+                    상계 전 내역
+                </p>
+
+                <!-- 보낼 금액 -->
+
+                <div class="settlement-money-group">
+
+                    <h4>
+                        보낼 금액
+                    </h4>
+
+                    ${
+                        sendList.length
+
+                        ? sendList.map(([otherId, amount]) => `
+
+                            <div class="settlement-money-row">
+
+                                <span>
+                                    ${esc(personName(otherId))}에게
+                                </span>
+
+                                <strong>
+                                    ${money(amount)}
+                                </strong>
+
+                            </div>
+
+                        `).join("")
+
+                        : `
+
+                            <p class="settlement-no-money">
+                                보낼 금액이 없어요.
+                            </p>
+
+                        `
+                    }
+
+                </div>
+
+
+                <!-- 받을 금액 -->
+
+                <div class="settlement-money-group">
+
+                    <h4>
+                        받을 금액
+                    </h4>
+
+                    ${
+                        receiveList.length
+
+                        ? receiveList.map(([otherId, amount]) => `
+
+                            <div class="settlement-money-row">
+
+                                <span>
+                                    ${esc(personName(otherId))}에게서
+                                </span>
+
+                                <strong>
+                                    ${money(amount)}
+                                </strong>
+
+                            </div>
+
+                        `).join("")
+
+                        : `
+
+                            <p class="settlement-no-money">
+                                받을 금액이 없어요.
+                            </p>
+
+                        `
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- 최종 송금 내역 -->
+
+            <div class="settlement-final">
+
+                <h4>
+                    최종 송금 내역
+                </h4>
+
+                ${
+                    finalSend.map(transfer => `
+
+                        <div class="settlement-money-row">
+
+                            <span>
+                                ${esc(personName(transfer.to))}에게 보내기
+                            </span>
+
+                            <strong>
+                                ${money(transfer.amount)}
+                            </strong>
+
+                        </div>
+
+                    `).join("")
+                }
+
+                ${
+                    finalReceive.map(transfer => `
+
+                        <div class="settlement-money-row">
+
+                            <span>
+                                ${esc(personName(transfer.from))}에게서 받기
+                            </span>
+
+                            <strong>
+                                ${money(transfer.amount)}
+                            </strong>
+
+                        </div>
+
+                    `).join("")
+                }
+
+                ${
+                    !finalSend.length &&
+                    !finalReceive.length
+
+                    ? `
+
+                        <div class="settlement-money-row">
+
+                            <span>
+                                정산할 금액이 없어요.
+                            </span>
+
+                            <strong>
+                                0원
+                            </strong>
+
+                        </div>
+
+                    `
+
+                    : ""
+                }
+
+
+                <!-- 상계 차액 -->
+
+                ${
+                    offsetList.length
+
+                    ? `
+
+                        <div class="settlement-offset">
+
+                            ${offsetList.map(text => `
+
+                                <p>
+                                    상계 차액 · ${text}
+                                </p>
+
+                            `).join("")}
+
+                        </div>
+
+                    `
+
+                    : ""
+                }
+
+            </div>
+
+        </div>
+
     `;
 }
 
 function transferHTML(transfers) {
 
     if (!transfers.length) {
+
         return `
             <p
                 class="sub"
                 style="margin-top:12px"
             >
+
                 추가로 송금할 금액이 없어요.
+
             </p>
         `;
     }
@@ -4559,13 +7088,19 @@ function transferHTML(transfers) {
             <div class="row">
 
                 <span>
+
                     ${esc(personName(item.from))}
+
                     →
+
                     ${esc(personName(item.to))}
+
                 </span>
 
                 <strong>
+
                     ${money(item.amount)}
+
                 </strong>
 
             </div>
@@ -4580,6 +7115,7 @@ function openAllExpenses() {
     const m = meeting();
 
     openSheet(`
+
         ${sheetHeader("전체 정산 내역")}
 
         ${m.expenses.map((expense, index) => `
@@ -4592,12 +7128,16 @@ function openAllExpenses() {
                 <div class="row">
 
                     <strong>
+
                         ${index + 1}차
                         ${esc(expense.name)}
+
                     </strong>
 
                     <strong>
+
                         ${money(expense.amount)}
+
                     </strong>
 
                 </div>
@@ -4606,16 +7146,21 @@ function openAllExpenses() {
                     class="sub"
                     style="margin-top:10px"
                 >
+
                     결제자 ${esc(personName(expense.payer))}
+
                 </p>
 
                 <p class="sub">
+
                     참여자
+
                     ${
                         expense.participants.map(id =>
                             esc(personName(id))
                         ).join(", ")
                     }
+
                 </p>
 
             </div>
@@ -4640,12 +7185,13 @@ function openAllExpenses() {
             "확인",
             "closeModal()"
         )}
+
     `);
 }
 
 
 /* ========================================
-   24. 개인별 정산 결과
+   40. 개인별 정산 결과
 ======================================== */
 
 function openPersonal(id) {
@@ -4682,21 +7228,29 @@ function renderPersonal() {
             <div class="content">
 
                 <h2 class="page-title">
+
                     ${esc(info.name)}님의 정산 결과
+
                 </h2>
 
                 <p class="sub">
+
                     ${esc(m.name)}
+
                 </p>
 
                 <div class="result-total">
 
                     <p class="sub">
+
                         ${
                             info.balance > 0
                                 ? "최종 받을 금액"
-                                : "최종 보낼 금액"
+                                : info.balance < 0
+                                    ? "최종 보낼 금액"
+                                    : "최종 정산 금액"
                         }
+
                     </p>
 
                     <h2 class="${
@@ -4704,11 +7258,15 @@ function renderPersonal() {
                             ? "receive"
                             : "send"
                     }">
+
                         ${money(Math.abs(info.balance))}
+
                     </h2>
 
                     <p class="sub">
+
                         실제 분담 금액 ${money(info.share)}
+
                     </p>
 
                 </div>
@@ -4716,7 +7274,9 @@ function renderPersonal() {
                 <section class="card">
 
                     <h3 class="section-title">
+
                         차수별 분담 내역
+
                     </h3>
 
                     ${info.details.map(detail => `
@@ -4724,12 +7284,17 @@ function renderPersonal() {
                         <div class="summary-row">
 
                             <span>
+
                                 ${detail.round}차
+
                                 ${esc(detail.name)}
+
                             </span>
 
                             <strong>
+
                                 ${money(detail.amount)}
+
                             </strong>
 
                         </div>
@@ -4738,9 +7303,7 @@ function renderPersonal() {
 
                     <div class="summary-row">
 
-                        <strong>
-                            총 분담 금액
-                        </strong>
+                        <strong>총 분담 금액</strong>
 
                         <strong>
                             ${money(info.share)}
@@ -4750,43 +7313,41 @@ function renderPersonal() {
 
                 </section>
 
-                ${
-                    outgoing.length
-                        ? `
-                            <section class="section">
+                ${outgoing.length ? `
 
-                                <h3 class="section-title">
-                                    보낼 금액
-                                </h3>
+                    <section class="section">
 
-                                ${transferHTML(outgoing)}
+                        <h3 class="section-title">
+                            보낼 금액
+                        </h3>
 
-                            </section>
-                        `
-                        : ""
-                }
+                        ${transferHTML(outgoing)}
 
-                ${
-                    incoming.length
-                        ? `
-                            <section class="section">
+                    </section>
 
-                                <h3 class="section-title">
-                                    받을 금액
-                                </h3>
+                ` : ""}
 
-                                ${transferHTML(incoming)}
+                ${incoming.length ? `
 
-                            </section>
-                        `
-                        : ""
-                }
+                    <section class="section">
+
+                        <h3 class="section-title">
+                            받을 금액
+                        </h3>
+
+                        ${transferHTML(incoming)}
+
+                    </section>
+
+                ` : ""}
 
                 <button
                     class="text-link"
                     onclick="openAllExpenses()"
                 >
+
                     전체 정산 내역 보기
+
                 </button>
 
             </div>
@@ -4802,14 +7363,375 @@ function renderPersonal() {
 
 
 /* ========================================
-   25. 정산 결과 공유 및 영수증
+   41. 정산 결과 공유
+======================================== */
+
+/* ========================================
+   41. 전체 정산 내역 바텀시트
 ======================================== */
 
 function finishSettlement() {
 
-    meeting().settled = true;
+    const m = meeting();
 
-    go("receipt");
+    const result = calculateSettlement();
+
+    // 돈을 받는 사람 기준으로 송금 내역 그룹화
+
+    const receivers = m.people.map(person => {
+
+        const transfers = result.transfers.filter(
+            transfer => transfer.to === person.id
+        );
+
+        const total = transfers.reduce(
+            (sum, transfer) => sum + transfer.amount,
+            0
+        );
+
+        return {
+            id: person.id,
+            name: person.name,
+            transfers,
+            total
+        };
+
+    }).filter(person => person.total > 0);
+
+
+    // 실제 상계 차액 계산 예시
+
+    const example = getSettlementExample(result);
+
+
+    openSheet(`
+
+        <div class="all-settlement-sheet">
+
+            ${sheetHeader("전체 정산 내역")}
+
+
+            <!-- 모임 전체 지출 -->
+
+            <div class="all-settlement-total">
+
+                <div>
+
+                    <strong>
+                        모임 전체 지출
+                    </strong>
+
+                    <p>
+                        ${esc(m.name)}
+                    </p>
+
+                </div>
+
+                <h2>
+                    ${money(result.total)}
+                </h2>
+
+            </div>
+
+
+            <!-- 최종 송금 내역 -->
+
+            <section class="all-settlement-section">
+
+                <h3>
+                    최종 송금 내역
+                </h3>
+
+                <p class="all-settlement-guide">
+                    서로 주고받을 돈을 빼고 남은 금액이에요.
+                </p>
+
+                <div class="receiver-list">
+
+                    ${
+                        receivers.length
+
+                        ? receivers.map(receiver => `
+
+                            <article class="receiver-card">
+
+                                <div class="receiver-header">
+
+                                    <div>
+
+                                        <strong>
+                                            ${esc(receiver.name)}
+                                        </strong>님이 받아요
+
+                                    </div>
+
+                                    <strong class="receiver-total">
+                                        총 ${money(receiver.total)}
+                                    </strong>
+
+                                </div>
+
+
+                                <!-- 송금하는 사람 -->
+
+                                <div class="receiver-transfer-list">
+
+                                    ${
+                                        receiver.transfers.map(
+                                            transfer => `
+
+                                            <div class="receiver-transfer">
+
+                                                <span>
+                                                    ${esc(
+                                                        personName(
+                                                            transfer.from
+                                                        )
+                                                    )}
+                                                </span>
+
+                                                <strong>
+                                                    ${money(
+                                                        transfer.amount
+                                                    )}
+                                                </strong>
+
+                                            </div>
+
+                                        `
+                                        ).join("")
+                                    }
+
+                                </div>
+
+                            </article>
+
+                        `).join("")
+
+                        : `
+
+                            <div class="receiver-empty">
+                                추가로 송금할 금액이 없어요.
+                            </div>
+
+                        `
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- 차액 계산 예시 -->
+
+            ${
+                example
+
+                ? `
+
+                    <div class="settlement-example-box">
+
+                        <h4>
+                            차액 계산 예시
+                        </h4>
+
+                        <p>
+                            ${esc(example.from)}
+                            → ${esc(example.to)}
+                            ${money(example.send)}
+
+                            /
+
+                            ${esc(example.to)}
+                            → ${esc(example.from)}
+                            ${money(example.receive)}
+                        </p>
+
+                        <strong>
+                            ${
+                                example.difference > 0
+
+                                ? `${esc(example.from)}${koreanSubject(example.from)}
+                                   ${esc(example.to)}에게
+                                   ${money(example.difference)}만 보내요.`
+
+                                : "서로 보낼 금액이 같아서 송금하지 않아도 돼요."
+                            }
+                        </strong>
+
+                    </div>
+
+                `
+
+                : ""
+            }
+
+
+            <!-- 참여자별 금액 -->
+
+            <section class="all-settlement-section">
+
+                <h3>
+                    참여자별 금액
+                </h3>
+
+                <p class="all-settlement-guide">
+                    내 이름을 찾아 먼저 낸 돈과 부담할 돈을 비교해요.
+                </p>
+
+                <div class="settlement-member-grid">
+
+                    ${m.people.map(person => {
+
+                        const info =
+                            result.summary[person.id];
+
+                        return `
+
+                            <article class="settlement-member-card">
+
+                                <h4>
+                                    ${esc(person.name)}
+                                </h4>
+
+                                <div class="settlement-member-row">
+
+                                    <span>
+                                        먼저 낸 금액
+                                    </span>
+
+                                    <strong>
+                                        ${money(info.paid)}
+                                    </strong>
+
+                                </div>
+
+                                <div class="settlement-member-row">
+
+                                    <span>
+                                        부담할 금액
+                                    </span>
+
+                                    <strong class="member-share-amount">
+                                        ${money(info.share)}
+                                    </strong>
+
+                                </div>
+
+                            </article>
+
+                        `;
+
+                    }).join("")}
+
+                </div>
+
+            </section>
+
+
+           
+
+        </div>
+
+    `, true);
+
+}
+
+
+/* ========================================
+   이름 뒤에 이 / 가 자동 적용
+======================================== */
+
+function koreanSubject(name) {
+
+    const code = name.charCodeAt(name.length - 1);
+
+    if (code < 0xAC00 || code > 0xD7A3) {
+
+        return "이";
+
+    }
+
+    return (code - 0xAC00) % 28 === 0
+        ? "가"
+        : "이";
+}
+
+
+/* ========================================
+   실제 상계 차액 계산 예시
+======================================== */
+
+function getSettlementExample(result) {
+
+    const debts = new Map();
+
+    Object.values(result.summary).forEach(person => {
+
+        person.details.forEach(detail => {
+
+            if (person.id === detail.payer) return;
+
+            if (detail.amount <= 0) return;
+
+            const key = `${person.id}:${detail.payer}`;
+
+            debts.set(
+                key,
+                (debts.get(key) || 0) + detail.amount
+            );
+
+        });
+
+    });
+
+    for (const [key, amount] of debts.entries()) {
+
+        const [from, to] = key
+            .split(":")
+            .map(Number);
+
+        const reverseKey = `${to}:${from}`;
+
+        const reverseAmount = debts.get(reverseKey);
+
+        if (!reverseAmount) continue;
+
+        if (amount >= reverseAmount) {
+
+            return {
+                from: personName(from),
+                to: personName(to),
+                send: amount,
+                receive: reverseAmount,
+                difference: amount - reverseAmount
+            };
+
+        }
+
+        return {
+            from: personName(to),
+            to: personName(from),
+            send: reverseAmount,
+            receive: amount,
+            difference: reverseAmount - amount
+        };
+
+    }
+
+    return null;
+
+}
+
+
+/* ========================================
+   정산 공유 방식 선택
+======================================== */
+
+function openSettlementShareOptions() {
+
+    openShareSheet("settlement");
+
 }
 
 function renderReceipt() {
@@ -4842,31 +7764,37 @@ function renderReceipt() {
                     >
 
                     <span class="badge green">
+
                         정산 완료
+
                     </span>
 
                     <h2
                         class="page-title"
                         style="margin-top:12px"
                     >
+
                         정산 결과가 만들어졌어요!
+
                     </h2>
 
                     <p class="sub">
+
                         친구들에게 정산 결과를 공유해 보세요.
+
                     </p>
 
                 </div>
 
                 <div class="receipt">
 
-                    <h2>
-                        ${esc(m.name)}
-                    </h2>
+                    <h2>${esc(m.name)}</h2>
 
                     <p class="sub center">
+
                         ${longDate(m.final.date)}
                         · ${m.people.length}명
+
                     </p>
 
                     <div class="dashed"></div>
@@ -4876,12 +7804,17 @@ function renderReceipt() {
                         <div class="receipt-line">
 
                             <span>
+
                                 ${index + 1}차
+
                                 ${esc(expense.name)}
+
                             </span>
 
                             <strong>
+
                                 ${money(expense.amount)}
+
                             </strong>
 
                         </div>
@@ -4892,12 +7825,12 @@ function renderReceipt() {
 
                     <div class="receipt-line">
 
-                        <strong>
-                            총 지출 금액
-                        </strong>
+                        <strong>총 지출 금액</strong>
 
                         <strong style="font-size:21px">
+
                             ${money(result.total)}
+
                         </strong>
 
                     </div>
@@ -4905,7 +7838,9 @@ function renderReceipt() {
                     <div class="dashed"></div>
 
                     <h3 class="section-title">
+
                         최종 송금 내역
+
                     </h3>
 
                     ${result.transfers.map(item => `
@@ -4913,31 +7848,37 @@ function renderReceipt() {
                         <div class="receipt-line">
 
                             <span>
+
                                 ${esc(personName(item.from))}
+
                                 →
+
                                 ${esc(personName(item.to))}
+
                             </span>
 
                             <strong>
+
                                 ${money(item.amount)}
+
                             </strong>
 
                         </div>
 
                     `).join("")}
 
-                    ${
-                        !result.transfers.length
-                            ? `
-                                <p
-                                    class="sub"
-                                    style="margin-top:12px"
-                                >
-                                    송금할 금액이 없어요.
-                                </p>
-                            `
-                            : ""
-                    }
+                    ${!result.transfers.length ? `
+
+                        <p
+                            class="sub"
+                            style="margin-top:12px"
+                        >
+
+                            송금할 금액이 없어요.
+
+                        </p>
+
+                    ` : ""}
 
                 </div>
 
@@ -4945,7 +7886,9 @@ function renderReceipt() {
                     class="text-link"
                     onclick="go('results')"
                 >
+
                     개인별 정산 결과 확인하기
+
                 </button>
 
             </div>
@@ -4954,6 +7897,7 @@ function renderReceipt() {
                 "공유하기",
                 "openShareSheet('settlement')",
                 false,
+
                 button(
                     "내 모임으로",
                     "go('home')",
@@ -4967,12 +7911,73 @@ function renderReceipt() {
 
 
 /* ========================================
-   26. 공유 링크로 진입
+   42. 공유 링크 데이터 확인
 ======================================== */
 
-function openSharedPage() {
+function validDate(value) {
 
-    const hash = location.hash.slice(1);
+    if (
+        typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) return false;
+
+    const date = parseDate(value);
+
+    return dateKey(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate()
+    ) === value;
+}
+
+function validTime(value) {
+
+    return (
+
+        value === "아무 때나" ||
+
+        (
+            typeof value === "string" &&
+            /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+        )
+    );
+}
+
+function validPeople(people) {
+
+    if (
+        !Array.isArray(people) ||
+        !people.length ||
+        people.length > 100
+    ) return false;
+
+    const ids = new Set();
+
+    return people.every(person => {
+
+        if (
+            !person ||
+            !Number.isSafeInteger(person.id) ||
+            person.id < 0 ||
+            typeof person.name !== "string" ||
+            person.name.length > 30 ||
+            ids.has(person.id)
+        ) return false;
+
+        ids.add(person.id);
+
+        return true;
+    });
+}
+
+
+/* ========================================
+   43. 초대 및 공유 링크 진입
+======================================== */
+
+function openSharedPage(
+    hash = location.hash.slice(1)
+) {
 
     if (!hash) return false;
 
@@ -4984,31 +7989,6 @@ function openSharedPage() {
 
     const value = hash.slice(separator + 1);
 
-    if (type === "invite") {
-
-        const found = state.meetings.find(
-            item => item.code === value
-        );
-
-        if (found) {
-
-            state.currentId = found.id;
-
-            go("invite");
-
-            return true;
-        }
-
-        return false;
-    }
-
-    if (
-        type !== "schedule" &&
-        type !== "settlement"
-    ) {
-        return false;
-    }
-
     try {
 
         const data = JSON.parse(
@@ -5016,72 +7996,181 @@ function openSharedPage() {
         );
 
         if (
+            !data ||
             typeof data.name !== "string" ||
-            typeof data.host !== "string" ||
-            !Array.isArray(data.people) ||
-            !Array.isArray(data.expenses) ||
-            !data.final ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(data.final.date) ||
-            !/^(?:\d{2}:\d{2}|아무 때나)$/.test(data.final.time) ||
-            !Array.isArray(data.final.attendees)
-        ) {
-            return false;
+            data.name.length > 100
+        ) return false;
+
+        if (type === "invite") {
+
+            if (
+                typeof data.code !== "string" ||
+                !/^[A-Z0-9]{1,12}$/.test(data.code) ||
+
+                !Array.isArray(data.dates) ||
+                !data.dates.length ||
+                !data.dates.every(validDate) ||
+
+                !Array.isArray(data.times) ||
+                !data.times.length ||
+                !data.times.every(validTime) ||
+
+                !validPeople(data.members) ||
+                data.members.length < 2 ||
+                data.members[0].id !== 0
+            ) return false;
+
+            const existing = state.meetings.find(
+                item => item.code === data.code
+            );
+
+            if (existing) {
+
+                state.currentId = existing.id;
+
+                go("invite");
+
+                return true;
+            }
+
+            const m = {
+
+                id: Date.now(),
+
+                shared: true,
+
+                code: data.code,
+
+                name: data.name,
+
+                dates: data.dates,
+
+                times: data.times,
+
+                members: data.members.map(person => ({
+
+                    id: person.id,
+
+                    name: person.name,
+
+                    responded: false,
+
+                    answers: {}
+                })),
+
+                refreshStep: 0,
+
+                final: null,
+
+                people: [],
+
+                expenses: [],
+
+                settled: false
+            };
+
+            state.meetings.unshift(m);
+
+            state.currentId = m.id;
+
+            go("invite");
+
+            return true;
         }
 
-        if (!data.people.every(person =>
-            Number.isSafeInteger(person.id) &&
-            person.id >= 0 &&
-            typeof person.name === "string"
-        )) {
-            return false;
-        }
+        if (
+            type !== "schedule" &&
+            type !== "settlement"
+        ) return false;
+
+        if (
+            typeof data.host !== "string" ||
+
+            !validPeople(data.people) ||
+
+            !Array.isArray(data.expenses) ||
+
+            !data.final ||
+
+            !validDate(data.final.date) ||
+
+            !validTime(data.final.time) ||
+
+            !Array.isArray(data.final.attendees)
+        ) return false;
 
         const ids = new Set(
             data.people.map(person => person.id)
         );
 
+        if (
+            !data.final.attendees.every(
+                id => ids.has(id)
+            )
+        ) return false;
+
         if (!data.expenses.every(expense =>
+
             typeof expense.name === "string" &&
+
             Number.isSafeInteger(expense.amount) &&
+
             expense.amount > 0 &&
+
             ids.has(expense.payer) &&
+
             Array.isArray(expense.participants) &&
+
             expense.participants.length > 0 &&
-            expense.participants.every(id => ids.has(id))
-        )) {
-            return false;
-        }
+
+            expense.participants.every(
+                id => ids.has(id)
+            )
+        )) return false;
 
         const members = data.people.map(person => ({
-            ...person,
+
+            id: person.id,
+
+            name: person.name,
+
             responded: true,
+
             answers: {}
         }));
 
         if (!members.some(person => person.id === 0)) {
 
             members.unshift({
+
                 id: 0,
+
                 name: data.host,
+
                 responded: true,
+
                 answers: {}
             });
         }
 
-        members.sort(
-            (a, b) => a.id - b.id
-        );
+        members.sort((a, b) => a.id - b.id);
 
         const m = {
+
             id: Date.now(),
 
+            shared: true,
+
             name: data.name,
+
             code: "SHARED",
 
             members,
+
             people: data.people,
 
             dates: [data.final.date],
+
             times: [data.final.time],
 
             final: data.final,
@@ -5096,7 +8185,6 @@ function openSharedPage() {
         state.meetings.unshift(m);
 
         state.currentId = m.id;
-        state.profile.name = data.host;
 
         go(
             type === "settlement"
@@ -5106,7 +8194,9 @@ function openSharedPage() {
 
         return true;
 
-    } catch {
+    } catch (error) {
+
+        console.warn("공유 링크 확인 실패", error);
 
         return false;
     }
@@ -5114,16 +8204,1094 @@ function openSharedPage() {
 
 
 /* ========================================
-   27. 최초 실행
+   44. 현재 화면 및 데이터 저장
+======================================== */
+
+function saveCurrentState() {
+
+    if (resettingPrototype) return;
+
+    try {
+
+        const savedData = {
+
+            state,
+
+            isInviteLogin,
+
+            authMode,
+
+            hash: location.hash,
+
+            scrollTop:
+                document.querySelector(".content")
+                    ?.scrollTop || 0
+        };
+
+        sessionStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(savedData)
+        );
+
+    } catch (error) {
+
+        console.warn("화면 저장 실패", error);
+    }
+}
+
+
+/* ========================================
+   45. 저장된 화면 복원
+======================================== */
+
+function restoreCurrentState() {
+
+    try {
+
+        const saved = sessionStorage.getItem(
+            STORAGE_KEY
+        );
+
+        if (!saved) return false;
+
+        const data = JSON.parse(saved);
+
+        if (!data.state) return false;
+
+        if (data.hash !== location.hash) {
+
+            return false;
+        }
+
+        Object.assign(
+            state,
+            data.state
+        );
+
+        isInviteLogin =
+            data.isInviteLogin ?? false;
+
+        authMode =
+            data.authMode || "login";
+
+        render();
+
+        requestAnimationFrame(() => {
+
+            const content =
+                document.querySelector(".content");
+
+            if (content) {
+
+                content.scrollTop =
+                    data.scrollTop || 0;
+            }
+        });
+
+        return true;
+
+    } catch (error) {
+
+        console.warn("화면 복원 실패", error);
+
+        try {
+
+            sessionStorage.removeItem(STORAGE_KEY);
+
+        } catch {
+
+            // 저장소 사용이 제한된 환경
+        }
+
+        return false;
+    }
+}
+
+
+/* ========================================
+   46. 새로고침 및 자동 저장
+======================================== */
+
+window.addEventListener(
+    "pagehide",
+    saveCurrentState
+);
+
+window.addEventListener(
+    "beforeunload",
+    saveCurrentState
+);
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+
+        if (document.visibilityState === "hidden") {
+
+            saveCurrentState();
+        }
+    }
+);
+
+
+/* ========================================
+   47. 공유 링크 변경 감지
 ======================================== */
 
 window.addEventListener("hashchange", () => {
 
     if (!openSharedPage()) {
+
         go("landing");
     }
+
+    saveCurrentState();
 });
 
-if (!openSharedPage()) {
-    go("landing");
+
+/* ========================================
+   48. 프로토타입 초기화
+======================================== */
+
+function resetPrototype() {
+
+    resettingPrototype = true;
+
+    window.removeEventListener(
+        "pagehide",
+        saveCurrentState
+    );
+
+    window.removeEventListener(
+        "beforeunload",
+        saveCurrentState
+    );
+
+    try {
+
+        sessionStorage.removeItem(STORAGE_KEY);
+
+    } catch (error) {
+
+        console.warn("초기화 실패", error);
+    }
+
+    history.replaceState(
+        null,
+        "",
+        location.pathname + location.search
+    );
+
+    location.reload();
+}
+
+
+/* ========================================
+   49. 최초 실행
+======================================== */
+
+if (!restoreCurrentState()) {
+
+    if (!openSharedPage()) {
+
+        go("landing");
+    }
+}
+
+/* ========================================
+   49. 정산 결과 이미지 공유 화면
+======================================== */
+
+function renderSettlementImage() {
+
+    const m = meeting();
+
+    const result = calculateSettlement();
+
+    const count = m.people.length;
+
+    app.innerHTML = `
+
+        <main class="screen settlement-image-screen">
+
+            ${header(
+                "정산 결과 공유",
+                "go('results')"
+            )}
+
+            <div class="content settlement-image-content">
+
+                <!-- 상단 안내 문구 -->
+
+                <div class="settlement-image-heading">
+
+                    <h2 id="settlementCopyTitle">
+                        정산 결과가 준비됐어요!
+                    </h2>
+
+                    <p id="settlementCopyGuide">
+                        참석자에게 정산 결과를 공유해 주세요.
+                    </p>
+
+                </div>
+
+
+                <!-- 영수증 전체 영역 -->
+
+                <div
+                    class="settlement-receipt-art"
+                    id="settlementReceiptArt"
+                >
+
+                    <!-- 병아리 및 반짝이 -->
+
+                    <div class="receipt-chick-wrap">
+
+                        <img
+                            src="./img/light.png"
+                            class="receipt-chick-image"
+                            alt="반짝이는 병아리"
+                        >
+
+                    </div>
+
+
+                    <!-- 영수증 출력기 -->
+
+                    <div class="receipt-printer">
+
+                        <div class="receipt-printer-light">
+                        </div>
+
+                        <div class="receipt-printer-slot">
+                        </div>
+
+                    </div>
+
+
+                    <!-- 영수증 종이 -->
+
+                    <div class="receipt-paper">
+
+                        <div class="receipt-paper-inner">
+
+                            <!-- 모임 이름 -->
+
+                            <h3 class="receipt-meeting-name">
+                                ${esc(m.name)}
+                            </h3>
+
+                            <div class="receipt-dashed-line">
+                            </div>
+
+
+                            <!-- 정산 인원 및 총 지출 -->
+
+                            <div class="receipt-summary">
+
+                                <div class="receipt-summary-row">
+
+                                    <span>
+                                        정산 인원
+                                    </span>
+
+                                    <span>
+                                        ${count}명
+                                    </span>
+
+                                </div>
+
+                                <div class="receipt-summary-row">
+
+                                    <span>
+                                        총 지출
+                                    </span>
+
+                                    <strong>
+                                        ${money(result.total)}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="receipt-dashed-line">
+                            </div>
+
+
+                            <!-- 옹기종기 로고 -->
+
+                            <div class="receipt-brand">
+
+                                <img
+                                    src="./img/logo.fin.png"
+                                    alt="옹기종기"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- 영수증 하단 톱니 모양 -->
+
+                        <svg
+                            class="receipt-zigzag"
+                            viewBox="0 0 300 14"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                        >
+
+                            <path
+                                d="
+                                    M0 0
+                                    L0 3
+                                    L15 13
+                                    L30 3
+                                    L45 13
+                                    L60 3
+                                    L75 13
+                                    L90 3
+                                    L105 13
+                                    L120 3
+                                    L135 13
+                                    L150 3
+                                    L165 13
+                                    L180 3
+                                    L195 13
+                                    L210 3
+                                    L225 13
+                                    L240 3
+                                    L255 13
+                                    L270 3
+                                    L285 13
+                                    L300 3
+                                    L300 0
+                                    Z
+                                "
+                                fill="#FFFFFF"
+                            />
+
+                            <path
+                                d="
+                                    M0 0
+                                    L0 3
+                                    L15 13
+                                    L30 3
+                                    L45 13
+                                    L60 3
+                                    L75 13
+                                    L90 3
+                                    L105 13
+                                    L120 3
+                                    L135 13
+                                    L150 3
+                                    L165 13
+                                    L180 3
+                                    L195 13
+                                    L210 3
+                                    L225 13
+                                    L240 3
+                                    L255 13
+                                    L270 3
+                                    L285 13
+                                    L300 3
+                                    L300 0
+                                "
+                                fill="none"
+                                stroke="#B9ACA5"
+                                stroke-width="1.4"
+                                stroke-linejoin="round"
+                            />
+
+                        </svg>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- 하단 고정 버튼 -->
+
+            <footer class="bottom settlement-image-bottom">
+
+                ${button(
+                    "공유하기",
+                    "simulateSettlementImageShare()",
+                    "primary",
+                    false,
+                    "settlementShareButton"
+                )}
+
+                ${button(
+                    "모임 홈으로",
+                    "go('home')",
+                    "secondary"
+                )}
+
+            </footer>
+
+        </main>
+
+    `;
+
+}
+
+
+/* ========================================
+   50. 정산 이미지 공유 시뮬레이션
+======================================== */
+
+function simulateSettlementImageShare() {
+
+    const btn = $("#settlementShareButton");
+
+    if (!btn || btn.disabled) return;
+
+    const m = meeting();
+
+    btn.disabled = true;
+
+    btn.textContent = "공유 중...";
+
+    setTimeout(() => {
+
+        m.settled = true;
+
+        saveCurrentState();
+
+        if (!btn.isConnected) return;
+
+        btn.disabled = false;
+
+        btn.textContent = "공유하기";
+
+        toast("공유가 완료되었습니다.")
+
+    }, 800);
+
+}
+
+/* ========================================
+   51. 정산 결과 이미지 미리보기
+======================================== */
+
+function renderReceiptImage() {
+
+    const m = meeting();
+
+    if (!m) {
+
+        go("home");
+
+        return;
+
+    }
+
+    app.innerHTML = `
+
+        <main class="screen schedule-image-screen">
+
+            ${header(
+                "정산 결과 이미지",
+                "go('results')"
+            )}
+
+            <div class="content schedule-image-content">
+
+                <div class="schedule-image-preview">
+
+                    <div
+                        class="schedule-image-loading"
+                        id="receiptImageLoading"
+                    >
+                        이미지를 만들고 있어요.
+                    </div>
+
+                    <canvas
+                        id="receiptImageCanvas"
+                        width="1170"
+                        height="1530"
+                        aria-label="정산 결과 영수증 이미지"
+                    ></canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- 이미지 저장 / 이미지 공유 -->
+
+            <footer class="schedule-image-bottom">
+
+                <button
+                    type="button"
+                    class="btn schedule-save-btn"
+                    id="receiptSaveButton"
+                    onclick="saveReceiptImage()"
+                    disabled
+                >
+
+                    ${icon("download", 19)}
+
+                    이미지 저장
+
+                </button>
+
+                <button
+                    type="button"
+                    class="btn schedule-share-btn"
+                    id="receiptShareButton"
+                    onclick="simulateReceiptShare()"
+                    disabled
+                >
+
+                    ${icon("share", 19)}
+
+                    이미지 공유
+
+                </button>
+
+            </footer>
+
+        </main>
+
+    `;
+
+    createReceiptImage();
+
+}
+
+
+/* ========================================
+   52. 정산 영수증 이미지 생성
+======================================== */
+
+async function createReceiptImage() {
+
+    const m = meeting();
+
+    const result = calculateSettlement();
+
+    const canvas = document.getElementById(
+        "receiptImageCanvas"
+    );
+
+    const loading = document.getElementById(
+        "receiptImageLoading"
+    );
+
+    const saveButton = document.getElementById(
+        "receiptSaveButton"
+    );
+
+    const shareButton = document.getElementById(
+        "receiptShareButton"
+    );
+
+    if (!canvas) return;
+
+    try {
+
+        const ctx = canvas.getContext("2d");
+
+        const scale = 3;
+
+        canvas.width = 390 * scale;
+
+        canvas.height = 510 * scale;
+
+        ctx.scale(scale, scale);
+
+        ctx.imageSmoothingEnabled = true;
+
+        ctx.imageSmoothingQuality = "high";
+
+
+        /* 배경 */
+
+        ctx.fillStyle = "#FFFFFF";
+
+        ctx.fillRect(0, 0, 390, 510);
+
+
+        /* 이미지 불러오기 */
+
+        const [chick, logo] = await Promise.all([
+
+            loadScheduleAsset("./img/light.png"),
+
+            loadScheduleAsset("./img/logo.fin.png")
+
+        ]);
+
+        await document.fonts.ready;
+
+        if (!canvas.isConnected) return;
+
+
+        /* 둥근 사각형 */
+
+        function roundBox(
+            x,
+            y,
+            width,
+            height,
+            radius,
+            color
+        ) {
+
+            ctx.beginPath();
+
+            ctx.roundRect(
+                x,
+                y,
+                width,
+                height,
+                radius
+            );
+
+            ctx.fillStyle = color;
+
+            ctx.fill();
+
+        }
+
+
+        /* ========================================
+           노란색 영수증 출력기
+        ======================================== */
+
+        const gradient = ctx.createLinearGradient(
+            0, 125, 0, 257
+        );
+
+        gradient.addColorStop(0, "#FFD36B");
+
+        gradient.addColorStop(0.55, "#FFC746");
+
+        gradient.addColorStop(1, "#FFCA53");
+
+        roundBox(
+            15,
+            125,
+            360,
+            132,
+            42,
+            gradient
+        );
+
+
+        /* 오른쪽 표시등 */
+
+        ctx.beginPath();
+
+        ctx.arc(
+            333,
+            150,
+            7,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = "#FFF1C5";
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#EBB64C";
+
+        ctx.lineWidth = 1;
+
+        ctx.stroke();
+
+
+        /* 영수증 출력구 */
+
+        roundBox(
+            40,
+            187,
+            310,
+            18,
+            9,
+            "#45200A"
+        );
+
+
+        /* ========================================
+           병아리 및 반짝이
+        ======================================== */
+
+        const chickWidth = 290;
+
+        const chickHeight =
+            chickWidth *
+            (chick.naturalHeight * 0.87) /
+            (chick.naturalWidth * 0.83);
+
+        ctx.drawImage(
+
+            chick,
+
+            chick.naturalWidth * 0.088,
+
+            chick.naturalHeight * 0.084,
+
+            chick.naturalWidth * 0.83,
+
+            chick.naturalHeight * 0.87,
+
+            (390 - chickWidth) / 2,
+
+            142 - chickHeight,
+
+            chickWidth,
+
+            chickHeight
+
+        );
+
+
+        /* ========================================
+           영수증 종이
+        ======================================== */
+
+        ctx.beginPath();
+
+        ctx.moveTo(55, 196);
+
+        ctx.lineTo(335, 196);
+
+        ctx.quadraticCurveTo(
+            342, 215,
+            342, 244
+        );
+
+        ctx.lineTo(342, 484);
+
+
+        /* 하단 톱니 모양 */
+
+        const left = 48;
+
+        const right = 342;
+
+        const teeth = 10;
+
+        const step = (right - left) / teeth;
+
+        for (let i = 0; i < teeth; i++) {
+
+            const x = right - i * step;
+
+            ctx.lineTo(
+                x - step / 2,
+                494
+            );
+
+            ctx.lineTo(
+                x - step,
+                484
+            );
+
+        }
+
+        ctx.lineTo(48, 244);
+
+        ctx.quadraticCurveTo(
+            48, 215,
+            55, 196
+        );
+
+        ctx.closePath();
+
+        ctx.fillStyle = "#FFFFFF";
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#B9ACA5";
+
+        ctx.lineWidth = 1.3;
+
+        ctx.lineJoin = "round";
+
+        ctx.stroke();
+
+
+        /* ========================================
+           모임 이름
+        ======================================== */
+
+        ctx.textAlign = "center";
+
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = "#211B11";
+
+        ctx.font =
+            '700 23px "Noto Sans KR", sans-serif';
+
+        ctx.fillText(
+            m.name,
+            195,
+            260,
+            248
+        );
+
+
+        /* ========================================
+           점선 구분선
+        ======================================== */
+
+        function drawReceiptLine(y) {
+
+            ctx.save();
+
+            ctx.beginPath();
+
+            ctx.setLineDash([5, 5]);
+
+            ctx.strokeStyle = "#B9B2AA";
+
+            ctx.lineWidth = 1;
+
+            ctx.moveTo(70, y);
+
+            ctx.lineTo(320, y);
+
+            ctx.stroke();
+
+            ctx.restore();
+
+        }
+
+        drawReceiptLine(285);
+
+
+        /* ========================================
+           정산 인원
+        ======================================== */
+
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "#211B11";
+
+        ctx.font =
+            '400 18px "Noto Sans KR", sans-serif';
+
+        ctx.fillText(
+            "정산 인원",
+            98,
+            325
+        );
+
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            `${m.people.length}명`,
+            292,
+            325
+        );
+
+
+        /* ========================================
+           총 지출
+        ======================================== */
+
+        ctx.textAlign = "left";
+
+        ctx.font =
+            '400 18px "Noto Sans KR", sans-serif';
+
+        ctx.fillText(
+            "총 지출",
+            98,
+            363
+        );
+
+        ctx.textAlign = "right";
+
+        ctx.font =
+            '700 21px "Noto Sans KR", sans-serif';
+
+        ctx.fillText(
+            money(result.total),
+            292,
+            363,
+            120
+        );
+
+        drawReceiptLine(398);
+
+
+        /* ========================================
+           옹기종기 로고
+        ======================================== */
+
+        ctx.drawImage(
+
+            logo,
+
+            logo.naturalWidth * 0.29,
+
+            logo.naturalHeight * 0.18,
+
+            logo.naturalWidth * 0.42,
+
+            logo.naturalHeight * 0.64,
+
+            169,
+
+            415,
+
+            52,
+
+            52
+
+        );
+
+
+        /* 이미지 생성 완료 */
+
+        loading.style.display = "none";
+
+        saveButton.disabled = false;
+
+        shareButton.disabled = false;
+
+
+    } catch (error) {
+
+        console.error(
+            "정산 영수증 이미지 생성 실패",
+            error
+        );
+
+        if (loading) {
+
+            loading.textContent =
+                "이미지를 불러오지 못했어요.";
+
+        }
+
+        toast(
+            "light.png와 logo.fin.png 경로를 확인해 주세요."
+        );
+
+    }
+
+}
+
+
+/* ========================================
+   53. 정산 영수증 이미지 저장
+======================================== */
+
+function saveReceiptImage() {
+
+    const canvas = document.getElementById(
+        "receiptImageCanvas"
+    );
+
+    const m = meeting();
+
+    if (!canvas || !m) return;
+
+    const safeName = m.name.replace(
+        /[\\/:*?"<>|]/g,
+        "_"
+    );
+
+    try {
+
+        canvas.toBlob(blob => {
+
+            if (!blob) {
+
+                toast("이미지를 저장하지 못했어요.");
+
+                return;
+
+            }
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                `옹기종기_${safeName}_정산결과.png`;
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            setTimeout(() => {
+
+                URL.revokeObjectURL(url);
+
+            }, 30000);
+
+            toast("이미지 다운로드를 시작했어요.");
+
+        }, "image/png");
+
+    } catch (error) {
+
+        console.error(
+            "정산 이미지 저장 실패",
+            error
+        );
+
+        toast("이미지를 저장하지 못했어요.");
+
+    }
+
+}
+
+
+/* ========================================
+   54. 정산 이미지 공유 시뮬레이션
+======================================== */
+
+function simulateReceiptShare() {
+
+    const btn = document.getElementById(
+        "receiptShareButton"
+    );
+
+    if (!btn || btn.disabled) return;
+
+    const m = meeting();
+
+    btn.disabled = true;
+
+    btn.textContent = "공유 중...";
+
+    setTimeout(() => {
+
+        m.settled = true;
+
+        saveCurrentState();
+
+        if (!btn.isConnected) return;
+
+        btn.disabled = false;
+
+        btn.innerHTML = `
+
+            ${icon("share", 19)}
+
+            이미지 공유
+
+        `;
+
+        toast("공유가 완료되었습니다.");
+
+    }, 800);
+
 }
