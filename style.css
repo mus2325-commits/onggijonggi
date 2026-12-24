@@ -2139,6 +2139,35 @@ input[type="radio"] {
     cursor: pointer;
 }
 
+.candidate-select input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+
+    flex: 0 0 18px;
+
+    width: 18px;
+    height: 18px;
+
+    border: 1px solid #ECEBE9;
+    border-radius: 50%;
+
+    background: #FFFFFF;
+
+    cursor: pointer;
+}
+
+.candidate-select input[type="radio"]:checked {
+    border-color: #F4E7C2;
+
+    background: radial-gradient(
+        circle,
+        #FFCE58 0 5.5px,
+        #FFFDF5 6px
+    );
+
+    box-shadow: none;
+}
+
 .candidate-select .badge {
     padding: 4px 7px;
     font-size: 10px;
@@ -5313,4 +5342,433 @@ input[type="radio"] {
         padding-top: 35px;
     }
 
+}
+
+/* ========================================
+   모임 상태별 배지
+======================================== */
+
+.og-status {
+    border: 1px solid transparent;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+/* 일정 조율 중 */
+
+.og-scheduling {
+    background: #FFF1C7;
+    color: #816000;
+    border-color: #F3D989;
+}
+
+/* 일정 확정 */
+
+.og-confirmed {
+    background: #E8F0FF;
+    color: #315C9D;
+    border-color: #C9DBF8;
+}
+
+/* 정산 중 */
+
+.og-settling {
+    background: #FFE9DB;
+    color: #A24C22;
+    border-color: #F5C5A9;
+}
+
+/* 결과 공유 */
+
+.og-result {
+    background: #E5F4E8;
+    color: #347449;
+    border-color: #BBDDC4;
+}
+
+
+/* ========================================
+   내 모임 관리 버튼
+======================================== */
+
+.meeting-card-top {
+    gap: 7px;
+
+    align-items: flex-start;
+}
+
+.meeting-card-top .og-status {
+    padding: 4px 8px;
+}
+
+.og-menu {
+    display: grid;
+
+    place-items: center;
+
+    flex: 0 0 22px;
+
+    width: 22px;
+    height: 28px;
+
+    font-size: 23px;
+    line-height: 1;
+
+    color: var(--sub);
+}
+
+.og-delete {
+    color: #B64439;
+}
+
+.og-danger {
+    background: #B64439;
+    color: #FFFFFF;
+}
+
+
+/* ========================================
+   참여자 개인별 정산 결과
+======================================== */
+
+.og-personal {
+    padding: 13px 10px 0;
+
+    overflow: hidden;
+}
+
+.og-personal > h3 {
+    padding: 0 4px 11px;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.og-paid {
+    padding: 11px 4px;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    border-bottom: 1px solid var(--border);
+
+    overflow-wrap: anywhere;
+}
+
+.og-personal .settlement-detail {
+    animation: none;
+}
+
+.og-personal .settlement-before {
+    padding: 10px 4px 13px;
+}
+
+.og-personal .settlement-money-group
++ .settlement-money-group {
+    padding-top: 8px;
+
+    border-top: 1px solid var(--border);
+}
+
+.og-personal .settlement-final {
+    min-height: 100px;
+
+    margin: 0 -10px;
+
+    padding: 12px 14px;
+
+    border-radius: 0;
+
+    background: #FFFCF2;
+}
+
+.og-personal .settlement-money-row span {
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   참여자 선택 및 결제 내역 목록
+======================================== */
+
+.og-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.og-payment h3 {
+    font-size: 16px;
+
+    overflow-wrap: anywhere;
+}
+
+.og-payment > p {
+    margin: 10px 0 14px;
+}
+
+.og-payment .btn {
+    min-height: 42px;
+
+    font-size: 14px;
+}
+
+
+/* ========================================
+   비용 분담 인원 선택
+======================================== */
+
+.og-checks {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+
+    margin-bottom: 16px;
+}
+
+.og-checks label {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    min-height: 43px;
+
+    padding: 8px 10px;
+
+    background: #FFFFFF;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+
+    font-size: 14px;
+}
+
+.og-checks label:has(input:checked) {
+    background: var(--cream);
+
+    border-color: var(--primary);
+}
+
+.og-checks input,
+.og-check input {
+    accent-color: var(--primary-dark);
+}
+
+.og-check {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 12px 0 16px;
+
+    font-size: 14px;
+}
+
+
+/* ========================================
+   총무 화면 - 참여자 화면 보기
+======================================== */
+
+.settlement-result-content > .btn {
+    margin-bottom: 12px;
+
+    min-height: 40px;
+
+    font-size: 14px;
+}
+
+
+/* ========================================
+   전체 정산 결과 이미지 미리보기
+======================================== */
+
+.og-full-image .schedule-image-content {
+    display: block;
+
+    padding: 8px 18px 16px;
+
+    overflow-y: auto;
+}
+
+.og-full-image .schedule-image-preview {
+    display: block;
+
+    min-height: 200px;
+}
+
+.og-full-image .schedule-image-preview canvas {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    max-width: 100%;
+    max-height: none;
+
+    border: 1px solid #ECEBE9;
+
+    border-radius: 10px;
+}
+
+@media (max-width: 360px) {
+
+    .meeting-card-top {
+        gap: 5px;
+    }
+
+    .meeting-card-top .og-status {
+        padding: 4px 6px;
+
+        font-size: 10px;
+    }
+
+    .og-full-image .schedule-image-content {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* ========================================
+   랜딩페이지 스크롤
+======================================== */
+
+.landing {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.landing-preview {
+    flex: 1 0 auto;
+    overflow: visible;
+}
+
+.landing .bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: white;
+}
+
+
+/* ========================================
+   내 모임 - 초대 링크 버튼
+======================================== */
+
+.meeting-actions {
+    display: flex;
+
+    gap: 6px;
+
+    margin-top: 13px;
+    padding-top: 10px;
+
+    border-top: 1px solid var(--border);
+}
+
+.meeting-actions > button {
+    flex: 1;
+
+    min-width: 0;
+    margin: 0;
+    padding: 8px 2px;
+
+    border: 0;
+
+    font-size: 13px;
+    word-break: keep-all;
+}
+
+.invite-copy {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    min-height: 40px;
+    padding: 8px 13px;
+
+    border-radius: 12px;
+
+    background: var(--cream);
+    color: #704914;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.status-content .invite-copy {
+    margin: 0 0 14px;
+}
+
+
+/* ========================================
+   후보 일정 정렬 드롭다운
+======================================== */
+
+.sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    min-height: 30px;
+
+    padding: 4px 20px 4px 4px;
+
+    background-color: transparent;
+
+    border: none;
+    border-radius: 0;
+
+    color: #77736D;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2377736D' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    background-size: 14px;
+
+    cursor: pointer;
+}
+
+
+.sort-select:hover,
+.invite-copy:hover {
+    background-color: var(--cream-dark);
+}
+
+.sort-select:focus-visible,
+.invite-copy:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+
+.random-remainder-note {
+    margin-top: 6px;
+
+    color: #77736D;
+
+    font-size: 11px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
 }

@@ -1475,12 +1475,32 @@ function meetingCard(m) {
 
             </div>
 
-            <button
-                class="meeting-card-action"
-                onclick="openMeeting(${m.id})"
-            >
-                ${action}
-            </button>
+            <div class="meeting-actions">
+
+    ${page === "status" ? `
+
+        <button
+            class="invite-copy"
+            onclick="copyText(inviteLink(state.meetings.find(item => item.id === ${m.id})))"
+        >
+
+            ${icon("link", 16)}
+            초대 링크 복사
+
+        </button>
+
+    ` : ""}
+
+    <button
+        class="meeting-card-action"
+        onclick="openMeeting(${m.id})"
+    >
+
+        ${action}
+
+    </button>
+
+</div>
 
         </article>
     `;
@@ -2545,9 +2565,7 @@ function createMeeting() {
     go("created");
 }
 
-function inviteLink() {
-
-    const m = meeting();
+function inviteLink(m = meeting()) {
 
     const data = {
 
@@ -2657,7 +2675,7 @@ function renderCreated() {
                     <div class="link-box">
 
                         <span>
-                            onggijonggi.example/j/${m.code}
+                            ${esc(inviteLink(m))}
                         </span>
 
                         <button
@@ -3595,6 +3613,19 @@ function renderStatus() {
                     ${esc(m.name)}
                 </h2>
 
+                ${!m.shared ? `
+
+    <button
+        class="invite-copy"
+        onclick="copyText(inviteLink())"
+    >
+
+        ${icon("link", 16)}
+        초대 링크 복사
+
+    </button>
+
+` : ""}
                 <div class="progress-card">
 
                     <h3>${title}</h3>
@@ -3689,14 +3720,20 @@ function getCandidates() {
         };
     });
 
-    if (state.sort === "count") {
+    candidates.sort((a, b) => {
 
-        candidates.sort(
-            (a, b) =>
-                b.count - a.count ||
-                a.key.localeCompare(b.key)
-        );
-    }
+    const difference =
+
+        state.sort === "count"
+
+            ? b.count - a.count
+
+            : 0;
+
+    return difference ||
+        a.key.localeCompare(b.key);
+
+});
 
     return candidates;
 }
@@ -5414,7 +5451,84 @@ function expenseTotal() {
         0
     );
 }
+function getRemainderRecipients(expense) {
 
+    const participants = [...expense.participants];
+
+    const count = participants.length;
+
+    if (!count) return [];
+
+    const remainder = expense.amount % count;
+
+    const key = JSON.stringify([
+        expense.amount,
+        [...participants].sort((a, b) => a - b)
+    ]);
+
+    const previous = expense.randomRemainderRecipients;
+
+    if (
+        expense.randomRemainderKey === key &&
+        Array.isArray(previous) &&
+        previous.length === remainder &&
+        previous.every(id => participants.includes(id)) &&
+        new Set(previous).size === remainder
+    ) {
+
+        return previous;
+
+    }
+
+    const shuffled = [...participants];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+
+        const j = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        [shuffled[i], shuffled[j]] =
+            [shuffled[j], shuffled[i]];
+
+    }
+
+    expense.randomRemainderRecipients =
+        shuffled.slice(0, remainder);
+
+    expense.randomRemainderKey = key;
+
+    saveCurrentState();
+
+    return expense.randomRemainderRecipients;
+
+}
+
+
+function remainderNote(expense) {
+
+    if (!expense.participants.length) return "";
+
+    const remainder =
+        expense.amount % expense.participants.length;
+
+    if (!remainder) return "";
+
+    const names = getRemainderRecipients(expense)
+
+        .map(id => `${personName(id)}님`)
+
+        .join(", ");
+
+    if (remainder === 1) {
+
+        return `남은 1원은 가장 귀여운 ${names}에게 랜덤 배정했어요!`;
+
+    }
+
+    return `남은 ${remainder}원은 가장 귀여운 ${names}에게 1원씩 랜덤 배정했어요!`;
+
+}
 function renderExpenses() {
 
     const m = meeting();
@@ -5630,6 +5744,15 @@ function renderExpenses() {
                 )
             )}
         </strong>
+        ${expense.amount % expense.participants.length ? `
+
+    <p class="random-remainder-note">
+
+        ${esc(remainderNote(expense))}
+
+    </p>
+
+` : ""}
 
     </div>
 
@@ -6509,10 +6632,12 @@ function calculateSettlement() {
 
         const remainder = expense.amount % count;
 
-        expense.participants.forEach((id, i) => {
+       const recipients = getRemainderRecipients(expense);
 
-            const amount =
-                base + (i < remainder ? 1 : 0);
+expense.participants.forEach(id => {
+
+    const amount =
+        base + (recipients.includes(id) ? 1 : 0);
 
             summary[id].share += amount;
 
@@ -9295,3 +9420,2858 @@ function simulateReceiptShare() {
     }, 800);
 
 }
+
+/* ========================================
+   옹기종기 추가 기능
+   프론트엔드 전용
+======================================== */
+
+(() => {
+
+    if (window.ongijongiUpdated) return;
+
+    window.ongijongiUpdated = true;
+
+    const old = {
+
+        go,
+
+        render,
+
+        renderExpenses,
+
+        renderResults,
+
+        startMeeting,
+
+        renderCreate,
+
+        createMeeting,
+
+        openSharedPage,
+
+        guestLogin,
+
+        renderReceiptImage,
+
+        renderConfirmed
+    };
+
+    let shareFile = null;
+
+
+    /* ========================================
+       01. 모임 진행 상태
+    ======================================== */
+
+    meetingView = function (
+        m,
+        today = koreaToday()
+    ) {
+
+        if (m.settled) {
+
+            return [
+                "결과 공유",
+                "정산 내역 보기",
+                "personal",
+                "result"
+            ];
+
+        }
+
+        if (
+            m.settlementStarted ||
+            m.expenses.length
+        ) {
+
+            return [
+                "정산 중",
+                "정산 과정 보기",
+                "expenses",
+                "settling"
+            ];
+
+        }
+
+        if (m.final) {
+
+            const past = m.final.date < today;
+
+            return [
+
+                "일정 확정",
+
+                past
+                    ? "정산하러 가기"
+                    : "확정된 일정 보기",
+
+                past
+                    ? "expenses"
+                    : "confirmed",
+
+                "confirmed"
+            ];
+
+        }
+
+        return [
+            "일정 조율 중",
+            "응답 현황 보기",
+            "status",
+            "scheduling"
+        ];
+
+    };
+
+
+    /* ========================================
+       02. 내 모임 카드
+    ======================================== */
+
+    meetingCard = function (m) {
+
+        const [
+            status,
+            action,
+            page,
+            color
+        ] = meetingView(m);
+
+        const count = m.members.filter(
+            person => person.responded
+        ).length;
+
+        const description = m.final
+
+            ? `${longDate(m.final.date)} · ${m.final.attendees.length}명`
+
+            : `${m.members.length}명 중 ${count}명 응답`;
+
+        return `
+
+            <article class="card meeting-card">
+
+                <div class="meeting-card-top">
+
+                    <div class="meeting-icon">
+
+                        ${icon(
+                            m.expenses.length
+                                ? "receipt"
+                                : "calendar",
+                            21
+                        )}
+
+                    </div>
+
+                    <div class="meeting-card-info">
+
+                        <h3>
+                            ${esc(m.name)}
+                        </h3>
+
+                        <p class="sub">
+                            ${description}
+                        </p>
+
+                    </div>
+
+                    <span
+                        class="badge og-status og-${color}"
+                    >
+
+                        ${status}
+
+                    </span>
+
+                    <button
+                        class="og-menu"
+                        aria-label="모임 관리"
+                        onclick="ogMeetingMenu(${m.id})"
+                    >
+
+                        ⋯
+
+                    </button>
+
+                </div>
+
+               <div class="meeting-actions">
+
+    ${page === "status" && !m.shared ? `
+
+        <button
+            class="invite-copy"
+            onclick="copyText(inviteLink(state.meetings.find(item => item.id === ${m.id})))"
+        >
+
+            ${icon("link", 16)}
+            초대 링크 복사
+
+        </button>
+
+    ` : ""}
+
+    <button
+        class="meeting-card-action"
+        onclick="openMeeting(${m.id})"
+    >
+
+        ${action}
+
+    </button>
+
+</div>
+            </article>
+
+        `;
+
+    };
+
+
+    /* ========================================
+       03. 모임 진입
+    ======================================== */
+
+    openMeeting = function (id) {
+
+        state.currentId = id;
+
+        const m = meeting();
+
+        if (!m) return;
+
+        state.expandedMember = null;
+
+        state.expandedResult = null;
+
+        if (m.settled) {
+
+            ogEnterPersonal();
+
+        } else {
+
+            go(meetingView(m)[2]);
+
+        }
+
+    };
+
+
+    /* ========================================
+       04. 정산 완료 상태 자동 변경
+    ======================================== */
+
+    go = function (page) {
+
+        const m = meeting();
+
+        if (
+            m &&
+            page === "expenses" &&
+            !m.settled
+        ) {
+
+            m.settlementStarted = true;
+
+        }
+
+        if (
+            m &&
+            page === "results" &&
+            state.screen === "expenses" &&
+            m.expenses.length
+        ) {
+
+            m.settlementStarted = true;
+
+            m.settled = true;
+
+        }
+
+        old.go(page);
+
+    };
+
+
+    /* ========================================
+       05. 개인 결제 내역 페이지 연결
+    ======================================== */
+
+    render = function () {
+
+        if (
+            state.screen === "personalPayments"
+        ) {
+
+            ogRenderPayments();
+
+            return;
+
+        }
+
+        old.render();
+
+    };
+
+
+    /* ========================================
+       06. 정산 시작 상태
+    ======================================== */
+
+    renderExpenses = function () {
+
+        const m = meeting();
+
+        if (m && !m.settled) {
+
+            m.settlementStarted = true;
+
+        }
+
+        old.renderExpenses();
+
+    };
+
+
+    /* ========================================
+       07. 총무용 정산 결과
+    ======================================== */
+
+    renderResults = function () {
+
+    old.renderResults();
+
+};
+
+
+    /* ========================================
+       08. 개인별 정산 결과 진입
+    ======================================== */
+
+    window.ogEnterPersonal = function () {
+
+        const m = meeting();
+
+        if (!m) {
+
+            go("home");
+
+            return;
+
+        }
+
+        const person = m.shared
+
+            ? m.people.find(
+                p => p.id === m.viewerId
+            )
+
+            ||
+
+            m.people.find(
+                p => state.profile.name &&
+                p.name === state.profile.name
+            )
+
+            : m.people.find(
+                p => p.id === 0
+            );
+
+        state.personalId = person?.id ?? null;
+
+        go("personal");
+
+    };
+
+
+    /* ========================================
+       09. 시연용 참여자 선택
+    ======================================== */
+
+    window.ogChoosePerson = function () {
+
+        openSheet(`
+
+            ${sheetHeader("참여자 화면 보기")}
+
+            <p class="sub">
+
+                확인할 참여자를 선택해 주세요.
+
+            </p>
+
+            ${meeting().people.map(person =>
+
+                button(
+                    person.name,
+                    `openPersonal(${person.id})`,
+                    "secondary"
+                )
+
+            ).join("")}
+
+        `, true);
+
+    };
+
+
+    /* ========================================
+       10. 개인 화면 선택
+    ======================================== */
+
+    openPersonal = function (id) {
+
+        const m = meeting();
+
+        if (
+            !m ||
+            !m.people.some(p => p.id === id)
+        ) return;
+
+        state.personalId = id;
+
+        if (m.shared) {
+
+            m.viewerId = id;
+
+        }
+
+        go("personal");
+
+    };
+
+
+    /* ========================================
+       11. 참여자 개인별 정산 결과
+    ======================================== */
+
+    renderPersonal = function () {
+
+        const m = meeting();
+
+        if (!m) {
+
+            go("home");
+
+            return;
+
+        }
+
+        const result = calculateSettlement();
+
+        const person = m.people.find(
+            p => p.id === state.personalId
+        );
+
+        const info =
+            person &&
+            result.summary[person.id];
+
+
+        /* 참여자를 선택하지 않은 경우 */
+
+        if (!info) {
+
+            app.innerHTML = `
+
+                <main class="screen">
+
+                    ${header(
+                        "정산 결과",
+                        "go('home')"
+                    )}
+
+                    <div class="content">
+
+                        <h2 class="page-title">
+
+                            ${esc(m.name)}
+
+                        </h2>
+
+                        <p class="sub">
+
+                            내 이름을 선택해 주세요.
+
+                        </p>
+
+                        <div class="og-list">
+
+                            ${m.people.map(p =>
+
+                                button(
+                                    p.name,
+                                    `openPersonal(${p.id})`,
+                                    "secondary"
+                                )
+
+                            ).join("")}
+
+                        </div>
+
+                    </div>
+
+                </main>
+
+            `;
+
+            return;
+
+        }
+
+
+        /* 결제 여부 확인 */
+
+        const paid = m.expenses.some(
+
+            expense =>
+                expense.payer === person.id &&
+                expense.amount > 0
+
+        );
+
+
+        /* 개인별 정산 결과 화면 */
+
+        app.innerHTML = `
+
+            <main
+                class="screen settlement-result-screen"
+            >
+
+                ${header(
+                    "정산 결과",
+                    "go('home')"
+                )}
+
+                <div
+                    class="content settlement-result-content"
+                >
+
+                    <h2 class="page-title">
+
+                        ${esc(m.name)}
+
+                    </h2>
+
+                    <div class="settlement-result-heading">
+
+                        <span>
+
+                            정산 결과
+
+                        </span>
+
+                        <span
+                            class="badge og-status og-result"
+                        >
+
+                            내 결과
+
+                        </span>
+
+                    </div>
+
+                    <section
+                        class="settlement-person-card og-personal"
+                    >
+
+                        <h3>
+
+                            ${esc(person.name)}님의 정산 결과
+
+                        </h3>
+
+                        <p class="og-paid">
+
+                            ${esc(person.name)}님은 이번 모임에서
+
+                            ${money(info.paid)}을 결제했어요.
+
+                        </p>
+
+                        ${renderSettlementDetail(
+                            person,
+                            result
+                        )}
+
+                    </section>
+
+                </div>
+
+                <footer class="bottom">
+
+                    ${button(
+                        "전체 정산 내역",
+                        "finishSettlement()",
+                        "secondary"
+                    )}
+
+                    ${paid
+
+                        ? button(
+                            "내 결제 내역 수정",
+                            "go('personalPayments')",
+                            "secondary"
+                        )
+
+                        : ""
+
+                    }
+
+                </footer>
+
+            </main>
+
+        `;
+
+    };
+
+
+    /* ========================================
+       12. 결제자 전용 결제 내역 수정 페이지
+    ======================================== */
+
+    window.ogRenderPayments = function () {
+
+        const m = meeting();
+
+        if (!m) {
+
+            go("home");
+
+            return;
+
+        }
+
+        const entries = m.expenses
+
+            .map((expense, index) => ({
+
+                e: expense,
+
+                index
+
+            }))
+
+            .filter(({ e }) =>
+
+                e.payer === state.personalId
+
+            );
+
+
+        /* 미결제자 수정 기능 접근 방지 */
+
+        if (!entries.length) {
+
+            go("personal");
+
+            return;
+
+        }
+
+        app.innerHTML = `
+
+            <main class="screen">
+
+                ${header(
+                    "내 결제 내역 수정",
+                    "go('personal')"
+                )}
+
+                <div class="content">
+
+                    <h2 class="page-title">
+
+                        ${esc(m.name)}
+
+                    </h2>
+
+                    <p class="sub">
+
+                        ${esc(personName(state.personalId))}님이
+                        결제한 내역만 수정할 수 있어요.
+
+                    </p>
+
+                    <div class="og-list">
+
+                        ${entries.map(({ e, index }) => `
+
+                            <article class="card og-payment">
+
+                                <div class="row">
+
+                                    <div>
+
+                                        <p class="sub">
+
+                                            ${index + 1}차
+
+                                        </p>
+
+                                        <h3>
+
+                                            ${esc(e.name)}
+
+                                        </h3>
+
+                                    </div>
+
+                                    <strong>
+
+                                        ${money(e.amount)}
+
+                                    </strong>
+
+                                </div>
+
+                                <p class="sub">
+
+                                    분담 인원
+
+                                    ${e.participants.length}명
+
+                                </p>
+
+                                ${button(
+                                    "결제 내역 수정",
+                                    `ogEditPayment(${index})`,
+                                    "secondary"
+                                )}
+
+                            </article>
+
+                        `).join("")}
+
+                    </div>
+
+                </div>
+
+                ${bottom(
+                    "정산 결과로 돌아가기",
+                    "go('personal')"
+                )}
+
+            </main>
+
+        `;
+
+    };
+
+
+    /* ========================================
+       13. 결제 내역 수정 바텀시트
+    ======================================== */
+
+    window.ogEditPayment = function (index) {
+
+        const m = meeting();
+
+        const e = m.expenses[index];
+
+        if (
+            !e ||
+            e.payer !== state.personalId
+        ) return;
+
+        openSheet(`
+
+            ${sheetHeader(
+                `${index + 1}차 결제 내역 수정`
+            )}
+
+            <label
+                class="field-label"
+                for="ogExpenseName"
+            >
+
+                지출 이름
+
+            </label>
+
+            <input
+                class="input"
+                id="ogExpenseName"
+                maxlength="24"
+                value="${esc(e.name)}"
+            >
+
+            <label
+                class="field-label"
+                for="ogExpenseAmount"
+            >
+
+                결제 금액 (원)
+
+            </label>
+
+            <input
+                class="input"
+                id="ogExpenseAmount"
+                type="number"
+                min="1"
+                step="1"
+                value="${e.amount}"
+            >
+
+            <label class="field-label">
+
+                결제자
+
+            </label>
+
+            <p>
+
+                ${esc(personName(e.payer))}
+
+            </p>
+
+            <label class="field-label">
+
+                비용을 나눌 사람
+
+            </label>
+
+            <div class="og-checks">
+
+                ${m.people.map(person => `
+
+                    <label>
+
+                        <input
+                            type="checkbox"
+                            name="ogSplit"
+                            value="${person.id}"
+                            ${e.participants.includes(person.id)
+
+                                ? "checked"
+
+                                : ""
+                            }
+                        >
+
+                        ${esc(person.name)}
+
+                    </label>
+
+                `).join("")}
+
+            </div>
+
+            ${button(
+                "수정하기",
+                `ogSavePayment(${index})`
+            )}
+
+        `, true);
+
+    };
+
+
+    /* ========================================
+       14. 결제 내역 수정 저장
+       정산 금액 자동 재계산
+    ======================================== */
+
+    window.ogSavePayment = function (index) {
+
+        const m = meeting();
+
+        const e = m.expenses[index];
+
+        if (
+            !e ||
+            e.payer !== state.personalId
+        ) return;
+
+        const name =
+            $("#ogExpenseName").value.trim();
+
+        const amount =
+            Number($("#ogExpenseAmount").value);
+
+        const participants = [
+
+            ...document.querySelectorAll(
+                'input[name="ogSplit"]:checked'
+            )
+
+        ]
+
+        .map(input => Number(input.value))
+
+        .filter(id =>
+
+            m.people.some(p => p.id === id)
+
+        );
+
+
+        if (
+
+            !name ||
+
+            !Number.isSafeInteger(amount) ||
+
+            amount <= 0 ||
+
+            !participants.length
+
+        ) {
+
+            toast(
+                "지출 이름, 금액, 분담 인원을 확인해 주세요."
+            );
+
+            return;
+
+        }
+
+
+        Object.assign(e, {
+
+            name,
+
+            amount,
+
+            participants
+
+        });
+
+
+        /* 정산 완료 상태 유지 */
+
+        m.settled = true;
+
+        m.settlementStarted = true;
+
+        go("personal");
+
+        toast(
+            "정산 금액을 다시 계산했어요."
+        );
+
+    };
+
+
+    /* ========================================
+       15. 참여자 로그인 정보 유지
+    ======================================== */
+
+    guestLogin = function (index) {
+
+        old.guestLogin(index);
+
+        const m = meeting();
+
+        if (
+
+            m?.shared &&
+
+            state.screen === "availability"
+
+        ) {
+
+            m.viewerId = state.guestId;
+
+            saveCurrentState();
+
+        }
+
+    };
+
+
+    /* ========================================
+       16. 정산 링크로 접근할 경우
+    ======================================== */
+
+    openSharedPage = function (
+
+        hash = location.hash.slice(1)
+
+    ) {
+
+        const success =
+            old.openSharedPage(hash);
+
+        if (
+
+            success &&
+
+            hash.startsWith("settlement=")
+
+        ) {
+
+            ogEnterPersonal();
+
+        }
+
+        return success;
+
+    };
+
+
+    /* ========================================
+       17. 모임 관리 바텀시트
+    ======================================== */
+
+    window.ogMeetingMenu = function (id) {
+
+        state.currentId = id;
+
+        const m = meeting();
+
+        if (!m) return;
+
+        openSheet(`
+
+            ${sheetHeader("모임 관리")}
+
+            <p class="sub">
+
+                ${esc(m.name)}
+
+            </p>
+
+            ${!m.shared
+
+                ? button(
+                    "모임 일정 수정",
+                    "ogEditMeeting()",
+                    "secondary"
+                )
+
+                : ""
+
+            }
+
+            ${m.settled && !m.shared
+
+                ? button(
+                    "총무 정산 결과 보기",
+                    "go('results')",
+                    "secondary"
+                )
+
+                : ""
+
+            }
+
+            ${m.settled && !m.shared
+
+                ? button(
+                    "참여자 화면 보기",
+                    "ogChoosePerson()",
+                    "secondary"
+                )
+
+                : ""
+
+            }
+
+            <button
+                class="btn secondary og-delete"
+                onclick="ogAskDelete()"
+            >
+
+                ${m.shared
+
+                    ? "내 모임에서 삭제"
+
+                    : "모임 삭제"
+                }
+
+            </button>
+
+        `, true);
+
+    };
+
+
+    /* ========================================
+       18. 확정 일정 화면 관리 버튼
+    ======================================== */
+
+    renderConfirmed = function () {
+
+        old.renderConfirmed();
+
+        const m = meeting();
+
+        if (!m.shared) {
+
+            app.innerHTML = app.innerHTML.replace(
+
+                "</header>",
+
+                `
+                    <button
+                        class="header-right"
+                        onclick="ogMeetingMenu(${m.id})"
+                    >
+
+                        관리
+
+                    </button>
+
+                    </header>
+                `
+
+            );
+
+        }
+
+    };
+
+
+    /* ========================================
+       19. 새 모임 생성 시 수정 모드 초기화
+    ======================================== */
+
+    startMeeting = function () {
+
+        state.editingMeetingId = null;
+
+        old.startMeeting();
+
+    };
+
+
+    /* ========================================
+       20. 모임 일정 수정
+    ======================================== */
+
+    window.ogEditMeeting = function () {
+
+        const m = meeting();
+
+        if (!m || m.shared) return;
+
+
+        /* 확정된 모임 일정 수정 */
+
+        if (m.final) {
+
+            const anytime =
+
+                m.final.time === "아무 때나";
+
+            openSheet(`
+
+                ${sheetHeader("확정 일정 수정")}
+
+                <p class="sub">
+
+                    기존 참석자와 정산 내역은 유지돼요.
+
+                </p>
+
+                <label class="field-label">
+
+                    모임 이름
+
+                </label>
+
+                <input
+                    class="input"
+                    id="ogMeetingName"
+                    maxlength="24"
+                    value="${esc(m.name)}"
+                >
+
+                <label class="field-label">
+
+                    모임 날짜
+
+                </label>
+
+                <input
+                    class="input"
+                    type="date"
+                    id="ogMeetingDate"
+                    value="${esc(m.final.date)}"
+                >
+
+                <label class="field-label">
+
+                    모임 시간
+
+                </label>
+
+                <input
+                    class="input"
+                    type="time"
+                    id="ogMeetingTime"
+                    value="${anytime
+
+                        ? "18:00"
+
+                        : esc(m.final.time)
+                    }"
+
+                    ${anytime ? "disabled" : ""}
+                >
+
+                <label class="og-check">
+
+                    <input
+                        type="checkbox"
+                        id="ogAnytime"
+                        ${anytime ? "checked" : ""}
+
+                        onchange="
+                            $('#ogMeetingTime').disabled =
+                                this.checked
+                        "
+                    >
+
+                    아무 때나 가능
+
+                </label>
+
+                ${button(
+                    "수정 내용 저장",
+                    "ogSaveConfirmed()"
+                )}
+
+            `, true);
+
+            return;
+
+        }
+
+
+        /* 일정 조율 중인 모임 수정 */
+
+        state.editingMeetingId = m.id;
+
+        state.draft = {
+
+            name: m.name,
+
+            dates: [...m.dates],
+
+            times: m.times.filter(
+
+                time => time !== "아무 때나"
+
+            ),
+
+            anytime: m.times.includes(
+                "아무 때나"
+            )
+
+        };
+
+        const date = parseDate(
+
+            m.dates[0] || koreaToday()
+
+        );
+
+        state.calendarYear =
+
+            date.getFullYear();
+
+        state.calendarMonth =
+
+            date.getMonth();
+
+        go("create");
+
+    };
+
+
+    /* ========================================
+       21. 모임 수정 화면 제목 변경
+    ======================================== */
+
+    renderCreate = function () {
+
+        old.renderCreate();
+
+        if (state.editingMeetingId != null) {
+
+            app.innerHTML = app.innerHTML
+
+                .replace(
+
+                    "<h1>모임 만들기</h1>",
+
+                    "<h1>모임 일정 수정</h1>"
+
+                )
+
+                .replace(
+
+                    "초대 링크 만들기",
+
+                    "수정 내용 저장"
+
+                );
+
+        }
+
+    };
+
+
+    /* ========================================
+       22. 후보 일정 수정 저장
+    ======================================== */
+
+    createMeeting = function () {
+
+        if (state.editingMeetingId == null) {
+
+            return old.createMeeting();
+
+        }
+
+        const m = state.meetings.find(
+
+            person =>
+                person.id === state.editingMeetingId
+
+        );
+
+        if (
+
+            !m ||
+
+            m.shared ||
+
+            m.final ||
+
+            !canCreate()
+
+        ) return;
+
+        const dates = [...state.draft.dates];
+
+        const times = state.draft.anytime
+
+            ? ["아무 때나"]
+
+            : [...state.draft.times];
+
+
+        /* 후보 일정 변경 여부 확인 */
+
+        const changed =
+
+            JSON.stringify([...dates].sort())
+
+            !==
+
+            JSON.stringify([...m.dates].sort())
+
+            ||
+
+            JSON.stringify([...times].sort())
+
+            !==
+
+            JSON.stringify([...m.times].sort());
+
+
+        m.name = state.draft.name.trim();
+
+        m.dates = dates;
+
+        m.times = times;
+
+
+        /* 일정 변경 시 재응답 처리 */
+
+        if (changed) {
+
+            m.members.forEach(person => {
+
+                person.answers = Object.fromEntries(
+
+                    Object.entries(person.answers || {})
+
+                        .filter(([date]) =>
+
+                            dates.includes(date)
+
+                        )
+
+                        .map(([date, choices]) => [
+
+                            date,
+
+                            choices.filter(time =>
+
+                                times.includes(time)
+
+                            )
+
+                        ])
+
+                        .filter(([, choices]) =>
+
+                            choices.length
+
+                        )
+
+                );
+
+                person.responded = false;
+
+            });
+
+            m.refreshStep = 0;
+
+        }
+
+        state.editingMeetingId = null;
+
+        state.selectedCandidate = null;
+
+        go("home");
+
+        toast(
+
+            changed
+
+                ? "일정을 수정했어요. 응답을 다시 받아 주세요."
+
+                : "모임 정보를 수정했어요."
+
+        );
+
+    };
+
+
+    /* ========================================
+       23. 확정 일정 수정 저장
+    ======================================== */
+
+    window.ogSaveConfirmed = function () {
+
+        const m = meeting();
+
+        if (
+            !m ||
+            m.shared ||
+            !m.final
+        ) return;
+
+        const name =
+
+            $("#ogMeetingName").value.trim();
+
+        const date =
+
+            $("#ogMeetingDate").value;
+
+        const time =
+
+            $("#ogAnytime").checked
+
+                ? "아무 때나"
+
+                : $("#ogMeetingTime").value;
+
+
+        if (
+
+            !name ||
+
+            !validDate(date) ||
+
+            !validTime(time)
+
+        ) {
+
+            toast("일정을 확인해 주세요.");
+
+            return;
+
+        }
+
+        m.name = name;
+
+        m.final.date = date;
+
+        m.final.time = time;
+
+        if (!m.dates.includes(date)) {
+
+            m.dates.push(date);
+
+        }
+
+        if (!m.times.includes(time)) {
+
+            m.times.push(time);
+
+        }
+
+        go("home");
+
+        toast("확정 일정을 수정했어요.");
+
+    };
+
+
+    /* ========================================
+       24. 모임 삭제 확인
+    ======================================== */
+
+    window.ogAskDelete = function () {
+
+        openSheet(`
+
+            ${sheetHeader("모임 삭제")}
+
+            <h3>
+
+                ${esc(meeting().name)}
+
+            </h3>
+
+            <p class="sub">
+
+                이 브라우저에서 모임의 일정,
+                응답, 정산 내역을 삭제해요.
+
+                되돌릴 수 없어요.
+
+            </p>
+
+            <button
+                class="btn og-danger"
+                onclick="ogDeleteMeeting()"
+            >
+
+                삭제하기
+
+            </button>
+
+            ${button(
+                "취소",
+                "closeModal()",
+                "secondary"
+            )}
+
+        `, true);
+
+    };
+
+
+    /* ========================================
+       25. 모임 삭제
+    ======================================== */
+
+    window.ogDeleteMeeting = function () {
+
+        const id = state.currentId;
+
+        state.meetings = state.meetings.filter(
+
+            m => m.id !== id
+
+        );
+
+        state.currentId = null;
+
+        state.personalId = null;
+
+        state.editingMeetingId = null;
+
+        if (location.hash) {
+
+            history.replaceState(
+
+                null,
+
+                "",
+
+                location.pathname + location.search
+
+            );
+
+        }
+
+        go("home");
+
+        toast("모임을 삭제했어요.");
+
+    };
+
+
+    /* ========================================
+       26. 전체 정산 결과 이미지 생성
+    ======================================== */
+
+    createReceiptImage = async function () {
+
+        const m = meeting();
+
+        const result = calculateSettlement();
+
+        const canvas = $("#receiptImageCanvas");
+
+        if (!canvas) return;
+
+        shareFile = null;
+
+        const loading = $("#receiptImageLoading");
+
+        const save = $("#receiptSaveButton");
+
+        const share = $("#receiptShareButton");
+
+        try {
+
+            if (document.fonts?.ready) {
+
+                await Promise.race([
+
+                    document.fonts.ready,
+
+                    new Promise(resolve =>
+
+                        setTimeout(resolve, 1800)
+
+                    )
+
+                ]);
+
+            }
+
+            if (!canvas.isConnected) return;
+
+
+            const W = 480;
+
+            const M = 20;
+
+            const BW = W - M * 2;
+
+
+            /* 받을 사람별 송금 내역 */
+
+            const receivers = m.people.map(person => {
+
+                const transfers = result.transfers.filter(
+
+                    transfer => transfer.to === person.id
+
+                );
+
+                return {
+
+                    name: person.name,
+
+                    transfers,
+
+                    total: transfers.reduce(
+
+                        (sum, transfer) =>
+                            sum + transfer.amount,
+
+                        0
+
+                    )
+
+                };
+
+            }).filter(
+
+                person => person.total > 0
+
+            );
+
+
+            const example =
+                getSettlementExample(result);
+
+
+            /* 이미지 레이아웃 */
+
+            function draw(ctx, paint) {
+
+                let y = 20;
+
+
+                /* 글꼴 */
+
+                const font = (size, weight) => {
+
+                    ctx.font =
+
+                        `${weight} ${size}px "Noto Sans KR", "Malgun Gothic", sans-serif`;
+
+                };
+
+
+                /* 한 줄 텍스트 */
+
+                function text(
+
+                    value,
+
+                    x,
+
+                    top,
+
+                    size = 15,
+
+                    weight = 400,
+
+                    color = "#211B11",
+
+                    max = BW,
+
+                    align = "left"
+
+                ) {
+
+                    font(size, weight);
+
+                    ctx.fillStyle = color;
+
+                    ctx.textAlign = align;
+
+                    ctx.textBaseline = "top";
+
+                    if (paint) {
+
+                        ctx.fillText(
+
+                            String(value),
+
+                            x,
+
+                            top,
+
+                            max
+
+                        );
+
+                    }
+
+                }
+
+
+                /* 긴 텍스트 줄바꿈 */
+
+                function lines(
+
+                    value,
+
+                    max,
+
+                    size = 15,
+
+                    weight = 400
+
+                ) {
+
+                    font(size, weight);
+
+                    const list = [];
+
+                    let line = "";
+
+                    for (const ch of String(value)) {
+
+                        if (
+
+                            line &&
+
+                            ctx.measureText(line + ch).width > max
+
+                        ) {
+
+                            list.push(
+                                line.trimEnd()
+                            );
+
+                            line = ch.trimStart();
+
+                        } else {
+
+                            line += ch;
+
+                        }
+
+                    }
+
+                    if (line || !list.length) {
+
+                        list.push(line);
+
+                    }
+
+                    return list;
+
+                }
+
+
+                /* 여러 줄 텍스트 */
+
+                function para(
+
+                    value,
+
+                    x,
+
+                    top,
+
+                    max,
+
+                    size = 15,
+
+                    weight = 400,
+
+                    color = "#211B11",
+
+                    lh = size + 7
+
+                ) {
+
+                    const list = lines(
+
+                        value,
+
+                        max,
+
+                        size,
+
+                        weight
+
+                    );
+
+                    list.forEach((line, i) =>
+
+                        text(
+
+                            line,
+
+                            x,
+
+                            top + i * lh,
+
+                            size,
+
+                            weight,
+
+                            color,
+
+                            max
+
+                        )
+
+                    );
+
+                    return list.length * lh;
+
+                }
+
+
+                /* 둥근 카드 */
+
+                function box(
+
+                    x,
+
+                    top,
+
+                    w,
+
+                    h,
+
+                    fill = "#FFF8E3",
+
+                    stroke = null
+
+                ) {
+
+                    if (!paint) return;
+
+                    ctx.beginPath();
+
+                    ctx.roundRect(
+
+                        x,
+
+                        top,
+
+                        w,
+
+                        h,
+
+                        10
+
+                    );
+
+                    ctx.fillStyle = fill;
+
+                    ctx.fill();
+
+                    if (stroke) {
+
+                        ctx.strokeStyle = stroke;
+
+                        ctx.lineWidth = 1;
+
+                        ctx.stroke();
+
+                    }
+
+                }
+
+
+                /* 섹션 제목 */
+
+                function section(title, guide) {
+
+                    text(
+
+                        title,
+
+                        M,
+
+                        y,
+
+                        22,
+
+                        700
+
+                    );
+
+                    y += 31;
+
+                    y += para(
+
+                        guide,
+
+                        M,
+
+                        y,
+
+                        BW,
+
+                        13,
+
+                        400,
+
+                        "#746F69",
+
+                        19
+
+                    ) + 10;
+
+                }
+
+
+                /* 이미지 제목 */
+
+                text(
+
+                    "전체 정산 내역",
+
+                    M,
+
+                    y,
+
+                    25,
+
+                    700
+
+                );
+
+                y += 52;
+
+
+                /* ========================================
+                   모임 전체 지출
+                ======================================== */
+
+                const h = 58 +
+
+                    lines(
+
+                        m.name,
+
+                        BW - 28,
+
+                        17,
+
+                        500
+
+                    ).length * 23;
+
+                box(
+
+                    M,
+
+                    y,
+
+                    BW,
+
+                    h
+
+                );
+
+                text(
+
+                    "모임 전체 지출",
+
+                    M + 14,
+
+                    y + 12,
+
+                    15,
+
+                    700
+
+                );
+
+                text(
+
+                    money(result.total),
+
+                    W - M - 14,
+
+                    y + 10,
+
+                    25,
+
+                    700,
+
+                    "#211B11",
+
+                    BW - 185,
+
+                    "right"
+
+                );
+
+                para(
+
+                    m.name,
+
+                    M + 14,
+
+                    y + 45,
+
+                    BW - 28,
+
+                    17,
+
+                    500,
+
+                    "#746F69",
+
+                    23
+
+                );
+
+                y += h + 23;
+
+
+                /* ========================================
+                   최종 송금 내역
+                ======================================== */
+
+                section(
+
+                    "최종 송금 내역",
+
+                    "서로 주고받을 돈을 빼고 남은 금액이에요."
+
+                );
+
+                if (!receivers.length) {
+
+                    box(
+
+                        M,
+
+                        y,
+
+                        BW,
+
+                        48
+
+                    );
+
+                    text(
+
+                        "추가로 송금할 금액이 없어요.",
+
+                        M + 12,
+
+                        y + 14
+
+                    );
+
+                    y += 59;
+
+                }
+
+
+                receivers.forEach(receiver => {
+
+                    const gap = 7;
+
+                    const cw =
+
+                        (BW - 24 - gap * 2) / 3;
+
+                    const rows = Math.ceil(
+
+                        receiver.transfers.length / 3
+
+                    );
+
+                    const hh = Math.max(
+
+                        35,
+
+                        lines(
+
+                            receiver.name + "님이 받아요",
+
+                            BW - 168,
+
+                            16,
+
+                            700
+
+                        ).length * 22 + 10
+
+                    );
+
+                    const rh =
+
+                        hh +
+
+                        24 +
+
+                        rows * 44 +
+
+                        (rows - 1) * gap;
+
+
+                    box(
+
+                        M,
+
+                        y,
+
+                        BW,
+
+                        rh,
+
+                        "#FFFFFF",
+
+                        "#E5E2DD"
+
+                    );
+
+
+                    para(
+
+                        receiver.name + "님이 받아요",
+
+                        M + 12,
+
+                        y + 12,
+
+                        BW - 168,
+
+                        16,
+
+                        700,
+
+                        "#211B11",
+
+                        22
+
+                    );
+
+
+                    text(
+
+                        "총 " + money(receiver.total),
+
+                        W - M - 12,
+
+                        y + 12,
+
+                        16,
+
+                        700,
+
+                        "#674A12",
+
+                        146,
+
+                        "right"
+
+                    );
+
+
+                    /* 송금자별 카드 */
+
+                    receiver.transfers.forEach(
+
+                        (transfer, i) => {
+
+                            const x =
+
+                                M + 12 +
+
+                                (i % 3) * (cw + gap);
+
+                            const top =
+
+                                y + hh + 12 +
+
+                                Math.floor(i / 3) *
+
+                                (44 + gap);
+
+
+                            box(
+
+                                x,
+
+                                top,
+
+                                cw,
+
+                                44
+
+                            );
+
+
+                            text(
+
+                                personName(transfer.from),
+
+                                x + 7,
+
+                                top + 5,
+
+                                12,
+
+                                500,
+
+                                "#504C45",
+
+                                cw - 14
+
+                            );
+
+
+                            text(
+
+                                money(transfer.amount),
+
+                                x + cw - 7,
+
+                                top + 24,
+
+                                13,
+
+                                700,
+
+                                "#211B11",
+
+                                cw - 14,
+
+                                "right"
+
+                            );
+
+                        }
+
+                    );
+
+                    y += rh + 9;
+
+                });
+
+
+                /* ========================================
+                   차액 계산 예시
+                ======================================== */
+
+                if (example) {
+
+                    const a =
+
+                        `${example.from} → ${example.to} ${money(example.send)} / ${example.to} → ${example.from} ${money(example.receive)}`;
+
+                    const b =
+
+                        example.difference > 0
+
+                            ? `${example.from}${koreanSubject(example.from)} ${example.to}에게 ${money(example.difference)}만 보내요.`
+
+                            : "서로 보낼 금액이 같아서 송금하지 않아도 돼요.";
+
+                    const eh =
+
+                        42 +
+
+                        lines(
+
+                            a,
+
+                            BW - 24,
+
+                            13
+
+                        ).length * 19
+
+                        +
+
+                        lines(
+
+                            b,
+
+                            BW - 24,
+
+                            15,
+
+                            700
+
+                        ).length * 22;
+
+
+                    box(
+
+                        M,
+
+                        y,
+
+                        BW,
+
+                        eh
+
+                    );
+
+
+                    text(
+
+                        "차액 계산 예시",
+
+                        M + 12,
+
+                        y + 10,
+
+                        15,
+
+                        700,
+
+                        "#674A12"
+
+                    );
+
+
+                    const used = para(
+
+                        a,
+
+                        M + 12,
+
+                        y + 33,
+
+                        BW - 24,
+
+                        13,
+
+                        400,
+
+                        "#746F69",
+
+                        19
+
+                    );
+
+
+                    para(
+
+                        b,
+
+                        M + 12,
+
+                        y + 33 + used,
+
+                        BW - 24,
+
+                        15,
+
+                        700,
+
+                        "#211B11",
+
+                        22
+
+                    );
+
+
+                    y += eh + 18;
+
+                } else {
+
+                    y += 8;
+
+                }
+
+
+                /* ========================================
+                   참여자별 금액
+                ======================================== */
+
+                section(
+
+                    "참여자별 금액",
+
+                    "내 이름을 찾아 먼저 낸 돈과 부담할 돈을 비교해요."
+
+                );
+
+                const cw = (BW - 10) / 2;
+
+                for (
+
+                    let i = 0;
+
+                    i < m.people.length;
+
+                    i += 2
+
+                ) {
+
+                    const row =
+
+                        m.people.slice(i, i + 2);
+
+                    const nh = Math.max(
+
+                        ...row.map(person =>
+
+                            lines(
+
+                                person.name,
+
+                                cw - 20,
+
+                                16,
+
+                                700
+
+                            ).length
+
+                        )
+
+                    ) * 22;
+
+
+                    const ch = nh + 65;
+
+
+                    row.forEach((person, j) => {
+
+                        const x =
+
+                            M + j * (cw + 10);
+
+                        const info =
+
+                            result.summary[person.id];
+
+
+                        /* 참여자 카드 */
+
+                        box(
+
+                            x,
+
+                            y,
+
+                            cw,
+
+                            ch,
+
+                            "#FFFCF2"
+
+                        );
+
+
+                        para(
+
+                            person.name,
+
+                            x + 10,
+
+                            y + 9,
+
+                            cw - 20,
+
+                            16,
+
+                            700,
+
+                            "#211B11",
+
+                            22
+
+                        );
+
+
+                        text(
+
+                            "먼저 낸 금액",
+
+                            x + 10,
+
+                            y + nh + 15,
+
+                            12,
+
+                            400,
+
+                            "#746F69",
+
+                            80
+
+                        );
+
+
+                        text(
+
+                            money(info.paid),
+
+                            x + cw - 10,
+
+                            y + nh + 15,
+
+                            14,
+
+                            700,
+
+                            "#211B11",
+
+                            cw - 100,
+
+                            "right"
+
+                        );
+
+
+                        text(
+
+                            "부담할 금액",
+
+                            x + 10,
+
+                            y + nh + 39,
+
+                            12,
+
+                            400,
+
+                            "#746F69",
+
+                            80
+
+                        );
+
+
+                        text(
+
+                            money(info.share),
+
+                            x + cw - 10,
+
+                            y + nh + 39,
+
+                            14,
+
+                            700,
+
+                            "#674A12",
+
+                            cw - 100,
+
+                            "right"
+
+                        );
+
+                    });
+
+
+                    y += ch + 10;
+
+                }
+
+                return y + 12;
+
+            }
+
+
+            /* ========================================
+               실제 이미지 크기 자동 계산
+            ======================================== */
+
+            const height = draw(
+
+                canvas.getContext("2d"),
+
+                false
+
+            );
+
+            const scale = Math.min(
+
+                3,
+
+                16000 / height
+
+            );
+
+            canvas.width =
+
+                Math.ceil(W * scale);
+
+            canvas.height =
+
+                Math.ceil(height * scale);
+
+
+            const ctx = canvas.getContext("2d");
+
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = "#FFFFFF";
+
+            ctx.fillRect(
+
+                0,
+
+                0,
+
+                W,
+
+                height
+
+            );
+
+            draw(ctx, true);
+
+
+            /* ========================================
+               PNG 파일 생성
+            ======================================== */
+
+            const blob = await new Promise(
+
+                resolve => canvas.toBlob(
+
+                    resolve,
+
+                    "image/png"
+
+                )
+
+            );
+
+            if (!canvas.isConnected) return;
+
+            if (!blob) {
+
+                throw new Error("이미지 생성 실패");
+
+            }
+
+            shareFile = new File(
+
+                [blob],
+
+                "옹기종기_전체정산내역.png",
+
+                {
+
+                    type: "image/png"
+
+                }
+
+            );
+
+            loading.hidden = true;
+
+            save.disabled = false;
+
+            share.disabled = false;
+
+        } catch (error) {
+
+            console.error(error);
+
+            if (loading.isConnected) {
+
+                loading.textContent =
+
+                    "이미지를 생성하지 못했어요.";
+
+            }
+
+        }
+
+    };
+
+
+    /* ========================================
+       27. 전체 정산 이미지 미리보기 화면
+    ======================================== */
+
+    renderReceiptImage = function () {
+
+        old.renderReceiptImage();
+
+        app.querySelector(
+
+            ".schedule-image-screen"
+
+        )?.classList.add(
+
+            "og-full-image"
+
+        );
+
+    };
+
+
+    /* ========================================
+       28. 전체 정산 이미지 공유
+    ======================================== */
+
+    simulateReceiptShare = async function () {
+
+        if (!shareFile) return;
+
+        try {
+
+            if (
+
+                navigator.canShare?.({
+
+                    files: [shareFile]
+
+                })
+
+            ) {
+
+                await navigator.share({
+
+                    files: [shareFile],
+
+                    title: "전체 정산 내역"
+
+                });
+
+                toast("이미지를 공유했어요.");
+
+            } else {
+
+                saveReceiptImage();
+
+                toast(
+
+                    "직접 공유를 지원하지 않아 PNG 이미지로 저장해요."
+
+                );
+
+            }
+
+        } catch (error) {
+
+            if (
+
+                error.name !== "AbortError"
+
+            ) {
+
+                toast(
+
+                    "이미지 저장을 이용해 주세요."
+
+                );
+
+            }
+
+        }
+
+    };
+
+
+    /* ========================================
+       29. 새로고침 시 개인 화면 복원
+    ======================================== */
+
+    try {
+
+        const saved = JSON.parse(
+
+            sessionStorage.getItem(STORAGE_KEY)
+
+            ||
+
+            "null"
+
+        );
+
+        if (
+
+            saved?.hash === location.hash &&
+
+            saved.state?.screen === "personalPayments" &&
+
+            meeting()
+
+        ) {
+
+            state.screen = "personalPayments";
+
+        }
+
+    } catch {}
+
+
+    /* ========================================
+       30. 정산 공유 링크 화면 연결
+    ======================================== */
+
+    if (
+
+        state.screen === "receipt" &&
+
+        meeting()?.shared &&
+
+        meeting().settled
+
+    ) {
+
+        ogEnterPersonal();
+
+    } else {
+
+        render();
+
+    }
+
+})();
